@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TapRupee Admin</title>
+  <style>
+    :root { --bg: #F4F8EC; --green: #124C2E; --lime: #BCEF59; --text: #10321E; --muted: #5B7263; --white: #FFFFFF; --red: #C93030; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .card { background: var(--white); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(16,50,30,0.06); }
+    h2, h3 { color: var(--green); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .tab-btn { padding: 9px 15px; border-radius: 999px; border: 1.5px solid #D5E5BE; background: var(--white); font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--green); color: var(--lime); border-color: var(--green); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .stat-box { background: #FAFDF6; border: 1.5px solid #E1EED0; border-radius: 14px; padding: 14px; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--green); }
+    .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #D4E4BC; font-size: 14px; margin-top: 5px; margin-bottom: 12px; background: #FAFDF6; }
+    label { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .btn { padding: 10px 14px; border-radius: 12px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; background: var(--green); color: var(--lime); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-lime { background: var(--lime); color: var(--green); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #E7EFE0; color: var(--text); }
+    .row-card { border: 1.5px solid #E4EED4; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #FCFEF9; }
+    .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .b-warn { background: #FFE2E2; color: #A61B1B; }
+    .b-ok { background: #DCF7E3; color: #116634; }
+    .b-wait { background: #FFF2CC; color: #8A5A00; }
+    .b-dark { background: var(--green); color: var(--lime); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .muted { font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginBox" class="card" style="max-width:380px;margin:60px auto;">
+      <h2 style="margin-bottom:10px;">TapRupee Admin Login</h2>
+      <label>Admin Password</label>
+      <input id="passInput" type="password" placeholder="Enter ADMIN_PASSWORD" />
+      <button class="btn" style="width:100%;" onclick="doLogin()">Login →</button>
+    </div>
+
+    <div id="adminApp" style="display:none;">
+      <div class="topbar">
+        <h2>TapRupee Admin</h2>
+        <button class="btn btn-gray btn-sm" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('dash', this)">Dashboard</button>
+        <button class="tab-btn" onclick="openTab('withdrawals', this)">Withdrawals</button>
+        <button class="tab-btn" onclick="openTab('users', this)">Users</button>
+        <button class="tab-btn" onclick="openTab('settings', this)">Settings & Charity</button>
+        <button class="tab-btn" onclick="openTab('broadcast', this)">Broadcast</button>
+      </div>
+
+      <div id="sec-dash" class="section active">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3>Live Overview</h3>
+            <button class="btn btn-sm btn-lime" onclick="loadDashboard()">Refresh</button>
+          </div>
+          <div class="stats-grid" id="statsGrid">Loading...</div>
+        </div>
+      </div>
+
+      <div id="sec-withdrawals" class="section">
+        <div class="card">
+          <div class="tabs" style="margin-bottom:10px;">
+            <button class="tab-btn active" onclick="loadWithdrawals('pending', this)">Pending (Day 1–7)</button>
+            <button class="tab-btn" onclick="loadWithdrawals('charity', this)">8th-Day Charity</button>
+            <button class="tab-btn" onclick="loadWithdrawals('paid', this)">Paid</button>
+            <button class="tab-btn" onclick="loadWithdrawals('rejected', this)">Rejected</button>
+            <button class="tab-btn" onclick="loadWithdrawals('all', this)">All</button>
+          </div>
+          <div class="actions" style="margin-top:0;margin-bottom:12px;">
+            <button class="btn btn-sm btn-lime" onclick="bulkWAction('paid')">Bulk Accept & Pay</button>
+            <button class="btn btn-sm" onclick="bulkWAction('force_charity')">Bulk Trigger Charity</button>
+            <button class="btn btn-sm btn-red" onclick="bulkWAction('rejected')">Bulk Reject</button>
+          </div>
+          <div id="withdrawalsList">Loading...</div>
+        </div>
+      </div>
+
+      <div id="sec-users" class="section">
+        <div class="card">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input id="userSearch" style="margin:0;" placeholder="Search Telegram ID, @username, or IP..." />
+            <button class="btn" onclick="loadUsers(1)">Search</button>
+          </div>
+          <div id="usersList">Loading...</div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;">
+            <button class="btn btn-sm btn-gray" onclick="loadUsers(Math.max(1, currentPage-1))">← Prev</button>
+            <span id="pageInfo" class="muted">Page 1</span>
+            <button class="btn btn-sm btn-gray" onclick="loadUsers(currentPage+1)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sec-settings" class="section">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Monetag, Rewards & 8th-Day Charity Config</h3>
+          <label>Monetag Zone ID</label>
+          <input id="set_monetag_zone_id" placeholder="e.g. 8899112" />
+          <label>Monetag SDK Script URL</label>
+          <input id="set_monetag_sdk_url" placeholder="https://libtl.com/sdk.js" />
+          <label>Compulsory Task Mode</label>
+          <select id="set_monetag_task_mode">
+            <option value="pop">Monetag Rewarded Popup (pop)</option>
+            <option value="direct">Monetag Direct Link (15s timer)</option>
+          </select>
+          <label>Monetag Direct Link (if Direct mode selected)</label>
+          <input id="set_monetag_direct_link" placeholder="https://..." />
+          <hr style="border:none;border-top:1px solid #E4EED4;margin:14px 0;">
+          <label>8th-Day Charity Auto-Trigger Hours (Default: 168 = 7 Days, Testing: 0.05)</label>
+          <input id="set_charity_trigger_hours" type="number" step="0.01" />
+          <label>8th-Day Charity Message (English)</label>
+          <textarea id="set_charity_message" rows="3"></textarea>
+          <label>USDT BEP-20 Charity Wallet Address</label>
+          <input id="set_charity_bep20_address" placeholder="0x..." />
+          <hr style="border:none;border-top:1px solid #E4EED4;margin:14px 0;">
+          <label>Per Ad Reward (₹)</label>
+          <input id="set_ad_reward" type="number" step="0.1" />
+          <label>Ad Cooldown Timer (Seconds)</label>
+          <input id="set_ad_cooldown_sec" type="number" />
+          <label>Ads Before Compulsory Task</label>
+          <input id="set_ads_per_task" type="number" />
+          <label>Minimum UPI Withdraw (₹)</label>
+          <input id="set_min_withdraw_upi" type="number" />
+          <label>Minimum Google Play Withdraw (₹)</label>
+          <input id="set_min_withdraw_play" type="number" />
+          <label>Minimum USDT Withdraw Balance (₹ equivalent)</label>
+          <input id="set_min_withdraw_usdt_inr" type="number" />
+          <label>USDT Display Amount ($)</label>
+          <input id="set_usdt_display_amount" />
+          <label>Required Verified Referrals</label>
+          <input id="set_min_verified_refs" type="number" />
+          <label>Referral Verification Earning Threshold (₹)</label>
+          <input id="set_ref_verify_earning" type="number" />
+          <hr style="border:none;border-top:1px solid #E4EED4;margin:14px 0;">
+          <label>Force Join Enabled</label>
+          <select id="set_force_join_enabled"><option value="false">OFF</option><option value="true">ON</option></select>
+          <label>Force Join Channels (comma-separated, e.g. @channel1, @channel2)</label>
+          <input id="set_force_join_channels_csv" placeholder="@mychannel" />
+          <label>Maintenance Mode</label>
+          <select id="set_maintenance_mode"><option value="false">OFF (Live)</option><option value="true">ON (Paused)</option></select>
+          <button class="btn" style="width:100%;" onclick="saveSettings()">Save All Settings ✓</button>
+        </div>
+      </div>
+
+      <div id="sec-broadcast" class="section">
+        <div class="card">
+          <h3 style="margin-bottom:8px;">Broadcast to All Users</h3>
+          <textarea id="bcMsg" rows="5" placeholder="Write message for all active bot users..."></textarea>
+          <button id="bcBtn" class="btn" style="width:100%;" onclick="sendBroadcast()">Send Broadcast →</button>
+          <div id="bcResult" class="muted" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminPass = sessionStorage.getItem('taprupee_admin_pass') || '';
+    let currentFilter = 'pending';
+    let currentPage = 1;
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: { 'x-admin-password': adminPass } };
+      if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+    async function doLogin() {
+      adminPass = document.getElementById('passInput').value.trim();
+      try {
+        await api('/api/admin/dashboard');
+        sessionStorage.setItem('taprupee_admin_pass', adminPass);
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'block';
+        loadDashboard();
+      } catch { alert('Wrong Admin Password'); }
+    }
+    function logout() { sessionStorage.removeItem('taprupee_admin_pass'); location.reload(); }
+    function openTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'dash') loadDashboard();
+      if (name === 'withdrawals') loadWithdrawals(currentFilter);
+      if (name === 'users') loadUsers(1);
+      if (name === 'settings') loadSettings();
+    }
+    async function loadDashboard() {
+      const d = await api('/api/admin/dashboard');
+      const items = [
+        ['Total Users', d.total_users], ['Active Today', d.active_today],
+        ['Total Ads', d.total_ads], ['Tasks Done', d.total_tasks],
+        ['Pending (1–7d)', d.pending_withdrawals], ['8th-Day Charity', d.charity_triggered],
+        ['Paid', d.paid_withdrawals], ['Banned', d.banned_users]
+      ];
+      document.getElementById('statsGrid').innerHTML = items.map(([k, v]) => `<div class="stat-box"><div class="stat-val">${v}</div><div class="stat-lbl">${k}</div></div>`).join('');
+    }
+    async function loadWithdrawals(filter = 'pending', btn = null) {
+      currentFilter = filter;
+      if (btn) { btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      const { withdrawals } = await api('/api/admin/withdrawals?filter=' + filter);
+      if (!withdrawals.length) { document.getElementById('withdrawalsList').innerHTML = '<div class="muted">No records found.</div>'; return; }
+      document.getElementById('withdrawalsList').innerHTML = withdrawals.map(w => `
+        <div class="row-card">
+          <div class="row-head">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;">
+              <input type="checkbox" class="w-chk" value="${w.id}" style="width:auto;margin:0;" />
+              <strong>#${w.id} • ${w.display_amount} (${w.method.toUpperCase()})</strong>
+            </label>
+            <span class="badge ${w.status === 'paid' ? 'b-ok' : w.is_charity ? 'b-dark' : w.status === 'rejected' ? 'b-warn' : 'b-wait'}">
+              ${w.status === 'paid' ? 'Paid' : w.is_charity ? 'Charity Shown (Day 8)' : w.status === 'rejected' ? 'Rejected' : 'Day ' + w.day_number + ' of 7'}
+            </span>
+          </div>
+          <div class="muted" style="margin-top:6px;">
+            User: <strong>${w.users?.first_name || 'User'}</strong> (@${w.users?.username || '-'} | ID: ${w.telegram_id})<br>
+            Payout To: <strong>${w.payout_detail}</strong><br>
+            IP: ${w.users?.ip_address || '-'} | Ads Watched: ${w.users?.total_ads_watched || 0}
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-lime" onclick="wAction([${w.id}], 'paid')">Accept & Pay</button>
+            <button class="btn btn-sm" onclick="wAction([${w.id}], 'force_charity')">Trigger Charity Now</button>
+            <button class="btn btn-sm btn-gray" onclick="wAction([${w.id}], 'reset_timer')">Reset 7d Timer</button>
+            <button class="btn btn-sm btn-red" onclick="wAction([${w.id}], 'rejected', true)">Reject + Refund</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    async function wAction(ids, action, refund = false) {
+      let note = '';
+      if (action === 'paid') note = prompt('Optional UTR / Redeem Code / TxHash note:') || '';
+      if (action === 'rejected') note = prompt('Reason for rejection:') || 'Suspicious activity';
+      await api('/api/admin/withdrawals/action', 'POST', { ids, action, admin_note: note, refund });
+      loadWithdrawals(currentFilter);
+    }
+    function bulkWAction(action) {
+      const ids = Array.from(document.querySelectorAll('.w-chk:checked')).map(c => Number(c.value));
+      if (!ids.length) return alert('Pehle checkboxes select karo.');
+      wAction(ids, action, false);
+    }
+    async function loadUsers(page = 1) {
+      currentPage = page;
+      const q = encodeURIComponent(document.getElementById('userSearch').value.trim());
+      const data = await api(`/api/admin/users?page=${page}&search=${q}`);
+      document.getElementById('pageInfo').textContent = `Page ${data.page} (Total: ${data.total})`;
+      document.getElementById('usersList').innerHTML = data.users.map(u => `
+        <div class="row-card">
+          <div class="row-head">
+            <strong>${u.first_name || 'User'} (@${u.username || '-'}) • ${u.telegram_id}</strong>
+            ${u.ip_accounts_count > 1 ? `<span class="badge b-warn">⚠ ${u.ip_accounts_count} IDs on IP</span>` : ''}
+            ${u.is_banned ? `<span class="badge b-warn">BANNED</span>` : ''}
+          </div>
+          <div class="muted" style="margin-top:5px;">Bal: <strong>₹${u.balance}</strong> | Earned: ₹${u.total_earned} | Ads: ${u.total_ads_watched} | Cycle: ${u.ads_since_task}/5 | IP: ${u.ip_address || '-'}</div>
+          <div class="actions">
+            <button class="btn btn-sm btn-lime" onclick="editBal(${u.telegram_id}, ${u.balance})">Edit Balance</button>
+            <button class="btn btn-sm btn-gray" onclick="resetTask(${u.telegram_id})">Unlock Task</button>
+            <button class="btn btn-sm ${u.is_banned ? 'btn-lime' : 'btn-red'}" onclick="toggleBan(${u.telegram_id}, ${!u.is_banned})">${u.is_banned ? 'Unban' : 'Ban User'}</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">No users found.</div>';
+    }
+    async function editBal(id, cur) {
+      const val = prompt('New balance (₹):', cur);
+      if (val === null || isNaN(Number(val))) return;
+      await api('/api/admin/users/update', 'POST', { telegram_id: id, balance: Number(val) });
+      loadUsers(currentPage);
+    }
+    async function resetTask(id) {
+      await api('/api/admin/users/update', 'POST', { telegram_id: id, task_required: false, ads_since_task: 0 });
+      loadUsers(currentPage);
+    }
+    async function toggleBan(id, ban) {
+      await api('/api/admin/users/update', 'POST', { telegram_id: id, is_banned: ban });
+      loadUsers(currentPage);
+    }
+    const settingKeys = [
+      'monetag_zone_id', 'monetag_sdk_url', 'monetag_task_mode', 'monetag_direct_link',
+      'charity_trigger_hours', 'charity_message', 'charity_bep20_address',
+      'ad_reward', 'ad_cooldown_sec', 'ads_per_task',
+      'min_withdraw_upi', 'min_withdraw_play', 'min_withdraw_usdt_inr', 'usdt_display_amount',
+      'min_verified_refs', 'ref_verify_earning', 'force_join_enabled', 'maintenance_mode'
+    ];
+    async function loadSettings() {
+      const s = await api('/api/admin/settings');
+      settingKeys.forEach(k => { const el = document.getElementById('set_' + k); if (el && s[k] !== undefined) el.value = s[k]; });
+      try { document.getElementById('set_force_join_channels_csv').value = JSON.parse(s.force_join_channels || '[]').join(', '); } catch {}
+    }
+    async function saveSettings() {
+      const payload = {};
+      settingKeys.forEach(k => { const el = document.getElementById('set_' + k); if (el) payload[k] = el.value; });
+      const arr = document.getElementById('set_force_join_channels_csv').value.split(',').map(x => x.trim()).filter(Boolean);
+      payload.force_join_channels = JSON.stringify(arr);
+      await api('/api/admin/settings', 'POST', payload);
+      alert('Settings saved!');
+    }
+    async function sendBroadcast() {
+      const message = document.getElementById('bcMsg').value.trim();
+      if (!message) return alert('Message likho.');
+      const btn = document.getElementById('bcBtn');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const r = await api('/api/admin/broadcast', 'POST', { message });
+        document.getElementById('bcResult').textContent = `Done! Total: ${r.total}, Sent: ${r.sent}, Failed/Blocked: ${r.failed}`;
+        document.getElementById('bcMsg').value = '';
+      } catch (e) { alert(e.message); }
+      finally { btn.disabled = false; btn.textContent = 'Send Broadcast →'; }
+    }
+    if (adminPass) { document.getElementById('passInput').value = adminPass; doLogin(); }
+  </script>
+</body>
+</html>
