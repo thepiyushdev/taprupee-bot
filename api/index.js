@@ -12,6 +12,13 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const APP_URL = (process.env.APP_URL || '').replace(/\/$/, '');
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+let cachedBotUsername = "";
+async function getBotUsername() {
+  if (cachedBotUsername) return cachedBotUsername;
+  const me = await tgApi("getMe", {}).catch(() => null);
+  if (me?.ok && me?.result?.username) cachedBotUsername = me.result.username;
+  return cachedBotUsername || "TapRupeeBot";
+}
 
 async function tgApi(method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
@@ -270,6 +277,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
       },
       withdrawals,
       config: {
+        bot_username: await getBotUsername(),
         ad_reward: parseFloat(settings.ad_reward || '1'),
         ad_cooldown_sec: cooldownSec,
         ads_per_task: parseInt(settings.ads_per_task || '5', 10),

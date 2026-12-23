@@ -4,179 +4,546 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TapRupee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #F4F8EC;
-      --card-dark: #124C2E;
+      --bg: #F3F7EC;
+      --card-dark: #114A2C;
+      --card-dark-2: #1A633C;
       --lime: #BCEF59;
-      --lime-text: #0E3822;
-      --sage-card: #EAF3DC;
-      --sage-border: #D5E6BC;
+      --lime-hover: #AFEA43;
+      --lime-text: #0C351F;
+      --sage-card: #E9F2DB;
+      --sage-border: #D5E5BD;
       --text-dark: #10321E;
-      --text-muted: #5B7263;
+      --text-muted: #5A7162;
       --white: #FFFFFF;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text-dark);
-      padding-bottom: 86px;
+      padding-bottom: 88px;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, #124C2E, #238650);
-      color: var(--lime); display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 19px; box-shadow: 0 3px 10px rgba(18,76,46,0.22);
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 10px;
     }
-    .brand-name { font-size: 20px; font-weight: 800; color: var(--card-dark); letter-spacing: -0.3px; }
-    .top-right { display: flex; align-items: center; gap: 8px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #114A2C, #1E7647);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(17, 74, 44, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--card-dark);
+      letter-spacing: -0.4px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .bal-pill {
-      background: var(--white); padding: 8px 14px; border-radius: 999px;
-      font-weight: 800; font-size: 15px; color: var(--text-dark);
-      box-shadow: 0 4px 12px rgba(16,50,30,0.07); display: flex; align-items: center; gap: 6px;
+      background: var(--white);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--text-dark);
+      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
     }
-    .bal-dot {
-      width: 18px; height: 18px; border-radius: 50%; background: #1B7A46; color: var(--lime);
-      font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    .bal-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #176A3D;
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%; background: var(--white); border: none;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(16,50,30,0.07); font-size: 17px; cursor: pointer;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06);
+      color: var(--card-dark);
+      cursor: pointer;
     }
+    .icon-btn:active { transform: scale(0.94); }
+
     .container { padding: 8px 18px; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
+
+    /* Hero Card */
     .hero-card {
-      background: linear-gradient(145deg, #10492B 0%, #1B6740 100%);
-      border-radius: 26px; padding: 24px 20px; color: var(--white);
-      position: relative; overflow: hidden; box-shadow: 0 10px 24px rgba(16,73,43,0.18); margin-bottom: 16px;
+      background: linear-gradient(145deg, #0E4528 0%, #1B6840 100%);
+      border-radius: 26px;
+      padding: 24px 20px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(14, 69, 40, 0.18);
+      margin-bottom: 16px;
     }
-    .hero-card::after {
-      content: ''; position: absolute; width: 180px; height: 180px; border-radius: 50%;
-      background: rgba(188,239,89,0.10); right: -35px; bottom: -45px;
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(188, 239, 89, 0.16) 0%, rgba(188, 239, 89, 0) 72%);
+      right: -40px;
+      bottom: -55px;
+      pointer-events: none;
     }
-    .hero-title { font-size: 27px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; position: relative; z-index: 1; }
-    .hero-sub { font-size: 13.5px; color: #CBE4D4; max-width: 72%; line-height: 1.45; margin-bottom: 20px; position: relative; z-index: 1; }
-    .hero-badge-art {
-      position: absolute; right: 18px; bottom: 28px; width: 72px; height: 72px; border-radius: 20px;
-      background: rgba(255,255,255,0.12); border: 1px solid rgba(188,239,89,0.35);
-      display: flex; align-items: center; justify-content: center; font-size: 34px; z-index: 1;
+    .hero-title {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: #CBE3D4;
+      max-width: 66%;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-art {
+      position: absolute;
+      right: 14px;
+      bottom: 20px;
+      width: 96px;
+      height: 96px;
+      z-index: 1;
+      pointer-events: none;
     }
     .btn-lime {
-      background: var(--lime); color: var(--lime-text); border: none; border-radius: 999px;
-      padding: 13px 22px; font-size: 15px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px; position: relative; z-index: 2;
+      background: var(--lime);
+      color: var(--lime-text);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn-lime:active { transform: scale(0.97); }
-    .btn-lime:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-lime:disabled { opacity: 0.58; cursor: not-allowed; }
     .btn-full { width: 100%; justify-content: center; }
+
+    /* Progress Strip */
     .strip-card {
-      background: var(--sage-card); border: 1.5px solid var(--sage-border); border-radius: 20px;
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 22px; cursor: pointer;
+      background: var(--sage-card);
+      border: 1.5px solid var(--sage-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      cursor: pointer;
     }
     .strip-left { display: flex; align-items: center; gap: 12px; }
     .strip-icon {
-      width: 44px; height: 44px; border-radius: 50%; background: var(--white);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-      box-shadow: 0 3px 8px rgba(16,50,30,0.08);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(16, 50, 30, 0.07);
+      flex-shrink: 0;
     }
-    .strip-title { font-size: 15.5px; font-weight: 800; color: var(--text-dark); }
+    .strip-title { font-size: 15px; font-weight: 800; color: var(--text-dark); }
     .strip-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .sec-title { font-size: 19px; font-weight: 800; color: var(--text-dark); }
-    .sec-link { font-size: 13.5px; font-weight: 700; color: var(--card-dark); cursor: pointer; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sec-title { font-size: 18.5px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.3px; }
+    .sec-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--card-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 2-Column Action Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
     .action-card {
-      background: var(--card-dark); border-radius: 22px; padding: 14px; color: var(--white);
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 196px;
-      cursor: pointer; box-shadow: 0 8px 18px rgba(18,76,46,0.14);
+      background: var(--card-dark);
+      border-radius: 22px;
+      padding: 13px;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 202px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(17, 74, 44, 0.14);
+      transition: transform 0.12s ease;
     }
+    .action-card:active { transform: scale(0.98); }
     .action-visual {
-      height: 92px; border-radius: 16px; background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center; font-size: 38px; margin-bottom: 12px;
+      height: 98px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #185F39, #0D3C23);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      position: relative;
     }
-    .action-visual.lime-box { background: linear-gradient(135deg, #6EB52D, #A8E64D); }
-    .action-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
-    .action-name { font-size: 15.5px; font-weight: 800; line-height: 1.2; }
-    .action-meta { font-size: 12px; color: #BCEF59; font-weight: 700; margin-top: 4px; }
+    .action-visual.lime-box {
+      background: linear-gradient(145deg, #74BC2E, #B4EC51);
+      border: none;
+    }
+    .action-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .action-name { font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.2px; }
+    .action-meta { font-size: 11.5px; color: var(--lime); font-weight: 700; margin-top: 4px; }
     .go-circle {
-      width: 36px; height: 36px; border-radius: 50%; background: var(--lime); color: var(--lime-text);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--lime-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
+
+    /* Panels */
     .panel {
-      background: var(--white); border-radius: 22px; padding: 18px;
-      box-shadow: 0 6px 16px rgba(16,50,30,0.06); margin-bottom: 16px;
+      background: var(--white);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(16, 50, 30, 0.05);
+      margin-bottom: 16px;
     }
-    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 8px; }
-    .muted { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
-    .prog-track { width: 100%; height: 10px; background: #E2EED1; border-radius: 999px; overflow: hidden; margin: 10px 0; }
-    .prog-fill { height: 100%; background: linear-gradient(90deg, #1B6740, #9CE23E); border-radius: 999px; transition: width 0.3s; }
-    .method-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 7px; letter-spacing: -0.2px; }
+    .muted { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
+
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      background: #E2EED1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #165D37, #9CE23E);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Form Controls */
+    .method-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
     .method-btn {
-      padding: 10px 6px; border-radius: 14px; border: 1.5px solid #DCE8C9; background: var(--bg);
-      color: var(--text-dark); font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      padding: 11px 6px;
+      border-radius: 14px;
+      border: 1.5px solid #DCE8C9;
+      background: var(--bg);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.35;
     }
-    .method-btn.active { background: var(--card-dark); color: var(--lime); border-color: var(--card-dark); }
+    .method-btn.active {
+      background: var(--card-dark);
+      color: var(--lime);
+      border-color: var(--card-dark);
+    }
     .input {
-      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1.5px solid #D5E4BF;
-      background: #FAFDF6; font-size: 14px; color: var(--text-dark); margin-bottom: 12px; outline: none;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #D5E4BF;
+      background: #FAFDF6;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      outline: none;
     }
     .input:focus { border-color: var(--card-dark); }
-    .w-item { border: 1.5px solid #E5F0D4; background: #FAFCF6; border-radius: 16px; padding: 13px; margin-bottom: 10px; }
-    .w-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+
+    /* Withdrawal History */
+    .w-item {
+      border: 1.5px solid #E5F0D4;
+      background: #FAFCF6;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .w-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
     .w-amt { font-weight: 800; font-size: 15px; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
     .b-pending { background: #FFF3D1; color: #9A6400; }
     .b-paid { background: #DFF7E5; color: #126B35; }
     .b-rejected { background: #FDE2E2; color: #B42323; }
-    .b-charity { background: #124C2E; color: #BCEF59; }
-    .charity-box { margin-top: 10px; background: #10492B; color: #FFFFFF; border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.45; }
+    .b-charity { background: #114A2C; color: #BCEF59; }
+
+    .charity-box {
+      margin-top: 10px;
+      background: #0F4729;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.48;
+    }
     .addr-box {
-      margin-top: 8px; background: rgba(255,255,255,0.12); border: 1px dashed #BCEF59;
-      border-radius: 10px; padding: 8px 10px; font-family: monospace; font-size: 11.5px; word-break: break-all; color: #BCEF59;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px dashed #BCEF59;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+      color: #BCEF59;
     }
     .copy-sm {
-      margin-top: 8px; background: var(--lime); color: var(--lime-text); border: none;
-      border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+      margin-top: 8px;
+      background: var(--lime);
+      color: var(--lime-text);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .ref-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEF4E4; font-size: 13.5px; }
+
+    /* Referrals */
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .mini-stat-val { font-size: 19px; font-weight: 800; color: var(--lime); }
+    .mini-stat-lbl { font-size: 11.5px; color: #CBE3D4; margin-top: 2px; }
+
+    .ref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #EEF4E4;
+      font-size: 13.5px;
+    }
     .ref-row:last-child { border-bottom: none; }
+
+    /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid #E4EED6;
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 12px; z-index: 50;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid #E4EED6;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 9px 6px 13px;
+      z-index: 50;
     }
     .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11.5px; font-weight: 700; color: #7D9084; cursor: pointer; position: relative;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7D9084;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .nav-btn.active { color: var(--card-dark); }
     .nav-btn.active::before {
-      content: ''; position: absolute; top: -8px; width: 28px; height: 3.5px; border-radius: 999px; background: var(--card-dark);
+      content: '';
+      position: absolute;
+      top: -9px;
+      width: 30px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--card-dark);
     }
-    .nav-ico { font-size: 20px; line-height: 1; }
+
+    /* Modal / Popup */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(10,32,19,0.65); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 100;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 32, 19, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
     }
     .modal-bg.show { display: flex; }
-    .modal { background: var(--white); border-radius: 24px; padding: 22px; width: 100%; max-width: 360px; text-align: center; }
-    .modal h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
-    .modal p { font-size: 13.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 16px; }
-    .btn-outline {
-      width: 100%; padding: 11px; border-radius: 999px; border: 1.5px solid #D2E2BA;
-      background: transparent; color: var(--text-dark); font-weight: 700; margin-top: 8px; cursor: pointer;
+    .modal {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
     }
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: #EAF3DC;
+      color: var(--card-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .modal h3 { font-size: 18.5px; font-weight: 800; margin-bottom: 8px; }
+    .modal p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; }
+    .btn-outline {
+      width: 100%;
+      padding: 11px;
+      border-radius: 999px;
+      border: 1.5px solid #D2E2BA;
+      background: transparent;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-weight: 700;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    /* Toast */
     .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--card-dark);
-      color: var(--lime); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2); display: none; z-index: 200; max-width: 90%; text-align: center;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-dark);
+      color: var(--lime);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 200;
+      max-width: 90%;
+      text-align: center;
     }
     .toast.show { display: block; }
   </style>
@@ -184,38 +551,68 @@
 <body>
   <div id="toast" class="toast"></div>
 
+  <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">₹</div>
+      <div class="brand-logo" aria-label="TapRupee Logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke="#BCEF59" stroke-width="1.6" stroke-opacity="0.45"/>
+          <path d="M8 7.5H16M8 11H15.5M11.5 7.5C13.3 7.5 14.3 8.5 14.3 9.75C14.3 11.2 13.1 12.2 11.2 12.2H8.5L14.5 17.5" stroke="#BCEF59" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div class="brand-name">TapRupee</div>
     </div>
     <div class="top-right">
       <div class="bal-pill" onclick="switchTab('wallet')">
-        <span class="bal-dot">₹</span>
+        <span class="bal-badge">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+            <path d="M7 5H17M7 10H16.5M11 5C13.8 5 15 6.4 15 8.2C15 10.2 13.4 11.5 10.6 11.5H7.5L15.5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span id="topBalance">0.00</span>
       </div>
-      <button class="icon-btn" onclick="syncApp()" title="Refresh">↻</button>
+      <button class="icon-btn" onclick="syncApp()" aria-label="Refresh">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
     </div>
   </header>
 
   <main class="container">
+    <!-- TAB 1: HOME -->
     <section id="tab-home" class="tab-section active">
       <div class="hero-card">
         <div class="hero-title">Watch. Earn.<br>Withdraw.</div>
-        <div class="hero-sub">Watch ads for ₹<span class="cfg-reward">1</span> each. Unlimited ads with quick tasks!</div>
+        <div class="hero-sub">Earn ₹<span class="cfg-reward">1</span> for every ad watched with unlimited daily cycles.</div>
         <button id="heroActionBtn" class="btn-lime" onclick="handlePrimaryEarn()">Watch Ad →</button>
-        <div class="hero-badge-art">₹</div>
+        <svg class="hero-art" viewBox="0 0 110 110" fill="none">
+          <rect x="20" y="18" width="76" height="58" rx="16" transform="rotate(-8 20 18)" fill="#247C4D" fill-opacity="0.7" stroke="#BCEF59" stroke-opacity="0.35" stroke-width="1.5"/>
+          <rect x="14" y="34" width="78" height="54" rx="16" fill="#0B3820" stroke="#BCEF59" stroke-opacity="0.55" stroke-width="1.6"/>
+          <circle cx="36" cy="61" r="14" fill="#BCEF59"/>
+          <path d="M32 56.5H40M32 60H39.5M35.5 56.5C37.3 56.5 38.2 57.4 38.2 58.6C38.2 59.9 37.1 60.8 35.3 60.8H32.5L38.3 66" stroke="#0C351F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="57" y="54" width="24" height="5" rx="2.5" fill="#BCEF59" fill-opacity="0.8"/>
+          <rect x="57" y="64" width="16" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.35"/>
+          <circle cx="88" cy="24" r="6" fill="#BCEF59" fill-opacity="0.9"/>
+        </svg>
       </div>
 
       <div class="strip-card" onclick="switchTab('earn')">
         <div class="strip-left">
-          <div class="strip-icon">🔥</div>
+          <div class="strip-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#176A3D" stroke="#114A2C" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <div>
             <div class="strip-title" id="homeCycleTitle">0 / 5 Ads Watched</div>
-            <div class="strip-sub" id="homeCycleSub">5 ads ke baad 1 compulsory task unlock hoga</div>
+            <div class="strip-sub" id="homeCycleSub">Complete 1 quick task after every 5 ads</div>
           </div>
         </div>
-        <div style="font-weight:800;font-size:18px;color:var(--card-dark)">›</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#114A2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
       </div>
 
       <div class="sec-head">
@@ -224,34 +621,58 @@
       </div>
 
       <div class="grid-2">
+        <!-- Watch Ad Card -->
         <div class="action-card" onclick="handleWatchAd()">
-          <div class="action-visual">📺</div>
+          <div class="action-visual">
+            <svg width="100%" height="100%" viewBox="0 0 150 98" fill="none">
+              <rect x="20" y="16" width="110" height="66" rx="14" fill="#103F26" stroke="#BCEF59" stroke-opacity="0.35" stroke-width="1.5"/>
+              <circle cx="75" cy="49" r="19" fill="#BCEF59"/>
+              <path d="M71 41.5L84 49L71 56.5V41.5Z" fill="#0C351F"/>
+              <rect x="31" y="70" width="88" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.18"/>
+              <rect x="31" y="70" width="44" height="4" rx="2" fill="#BCEF59"/>
+            </svg>
+          </div>
           <div class="action-foot">
             <div>
-              <div class="action-name">Watch<br>Monetag Ad</div>
+              <div class="action-name">Watch<br>Reward Ad</div>
               <div class="action-meta">+₹<span class="cfg-reward">1</span> • 10s wait</div>
             </div>
-            <div class="go-circle">›</div>
+            <div class="go-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
           </div>
         </div>
 
+        <!-- Compulsory Task Card -->
         <div class="action-card" onclick="handleCompleteTask()">
-          <div class="action-visual lime-box">🎯</div>
+          <div class="action-visual lime-box">
+            <svg width="100%" height="100%" viewBox="0 0 150 98" fill="none">
+              <rect x="34" y="14" width="82" height="70" rx="14" fill="#114A2C" fill-opacity="0.92"/>
+              <rect x="46" y="28" width="40" height="5" rx="2.5" fill="#BCEF59" fill-opacity="0.85"/>
+              <rect x="46" y="40" width="56" height="4.5" rx="2.25" fill="#FFFFFF" fill-opacity="0.32"/>
+              <rect x="46" y="51" width="46" height="4.5" rx="2.25" fill="#FFFFFF" fill-opacity="0.32"/>
+              <circle cx="96" cy="64" r="16" fill="#BCEF59" stroke="#114A2C" stroke-width="3"/>
+              <path d="M90 64L94 68L102 60" stroke="#0C351F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <div class="action-foot">
             <div>
-              <div class="action-name">Compulsory<br>Task</div>
+              <div class="action-name">Unlock<br>Task</div>
               <div class="action-meta" id="cardTaskStatus">After 5 Ads</div>
             </div>
-            <div class="go-circle">›</div>
+            <div class="go-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- TAB 2: EARN -->
     <section id="tab-earn" class="tab-section">
       <div class="panel">
         <h3>Watch Ads & Earn ₹<span class="cfg-reward">1</span></h3>
-        <p class="muted">Har ad complete hone par ₹<span class="cfg-reward">1</span> turant add hoga aur <span class="cfg-cool">10</span> sec ka cooldown chalega. Har <span class="cfg-per-task">5</span> ads ke baad 1 task complete karna compulsory hai.</p>
+        <p class="muted">Earn ₹<span class="cfg-reward">1</span> instantly after each completed ad with a <span class="cfg-cool">10</span>-second cooldown. Complete 1 quick task after every <span class="cfg-per-task">5</span> ads to continue watching unlimited ads.</p>
         <div class="prog-track"><div id="earnProgFill" class="prog-fill" style="width:0%"></div></div>
         <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:14px;">
           <span id="earnProgText">0 / 5 Ads</span>
@@ -261,44 +682,53 @@
       </div>
 
       <div class="panel">
-        <h3>Compulsory Task (₹0 Reward)</h3>
-        <p class="muted">5 ads complete karne ke baad ye task unlock hoga. Isse complete karte hi agle 5 ads phir se khul jayenge.</p>
+        <h3>Compulsory Unlock Task</h3>
+        <p class="muted">This task unlocks automatically after every <span class="cfg-per-task">5</span> ads (₹0 reward). Complete it once to unlock your next batch of 5 ads.</p>
         <button id="earnTaskBtn" class="btn-lime btn-full" style="margin-top:12px;" onclick="handleCompleteTask()" disabled>Task Locked (Watch 5 Ads)</button>
       </div>
     </section>
 
+    <!-- TAB 3: REFER -->
     <section id="tab-refer" class="tab-section">
       <div class="hero-card" style="padding:20px;">
-        <div class="hero-title" style="font-size:22px;">3 Verified Referrals</div>
-        <div class="hero-sub" style="max-width:100%;margin-bottom:14px;">Withdrawal unlock karne ke liye 3 verified friends chahiye. Friend tab verified hoga jab woh minimum ₹50 earn kar lega.</div>
-        <div style="font-size:15px;font-weight:800;color:var(--lime);margin-bottom:12px;">
-          Verified: <span id="refVerifiedCount">0</span> / <span id="refRequiredCount">3</span> &nbsp;|&nbsp; Total Invited: <span id="refTotalCount">0</span>
+        <div class="hero-title" style="font-size:23px;">Invite Friends</div>
+        <div class="hero-sub" style="max-width:100%;margin-bottom:16px;">Share your personal invite link with friends and track everyone who joins TapRupee.</div>
+        <div class="stat-row">
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="refTotalCount">0</div>
+            <div class="mini-stat-lbl">Total Invited</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="refActiveCount">0</div>
+            <div class="mini-stat-lbl">Active Friends</div>
+          </div>
         </div>
         <button class="btn-lime btn-full" onclick="shareRefLink()">Share Invite Link →</button>
       </div>
 
       <div class="panel">
         <h3>Your Referral Link</h3>
-        <input id="refLinkInput" class="input" readonly />
-        <button class="btn-lime btn-full" onclick="copyText(document.getElementById('refLinkInput').value, 'Referral link copied!')">Copy Referral Link</button>
+        <input id="refLinkInput" class="input" readonly value="Loading your link..." />
+        <button class="btn-lime btn-full" onclick="copyRefLink()">Copy Referral Link</button>
       </div>
 
       <div class="panel">
-        <h3>Your Invited Friends</h3>
-        <div id="refList" class="muted">Abhi tak koi referral nahi hai.</div>
+        <h3>Invited Friends</h3>
+        <div id="refList" class="muted">You haven't invited any friends yet.</div>
       </div>
     </section>
 
+    <!-- TAB 4: WALLET -->
     <section id="tab-wallet" class="tab-section">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div>
             <div class="muted">Available Balance</div>
-            <div style="font-size:28px;font-weight:800;color:var(--card-dark);">₹<span id="walletBalance">0.00</span></div>
+            <div style="font-size:29px;font-weight:800;color:var(--card-dark);letter-spacing:-0.5px;">₹<span id="walletBalance">0.00</span></div>
           </div>
           <div style="text-align:right;">
-            <div class="muted">Verified Refs</div>
-            <div style="font-size:18px;font-weight:800;color:var(--card-dark);"><span id="walletVerifiedRefs">0</span> / 3</div>
+            <div class="muted">Total Earned</div>
+            <div style="font-size:17px;font-weight:800;color:var(--card-dark);">₹<span id="walletTotalEarned">0.00</span></div>
           </div>
         </div>
 
@@ -310,7 +740,7 @@
 
         <input id="payoutInput" class="input" placeholder="Enter your UPI ID (e.g. name@upi)" />
         <button id="withdrawBtn" class="btn-lime btn-full" onclick="submitWithdraw()">Withdraw Now →</button>
-        <p class="muted" style="margin-top:8px;text-align:center;">Payout processing time: 7 days (mostly Day 7).</p>
+        <p class="muted" style="margin-top:9px;text-align:center;">Payout processing time: within 7 days (usually Day 7).</p>
       </div>
 
       <div class="panel">
@@ -320,28 +750,52 @@
     </section>
   </main>
 
+  <!-- Bottom Navigation (Clean Line Icons) -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="nav-ico">🏠</span><span>Home</span></button>
-    <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')"><span class="nav-ico">📺</span><span>Earn</span></button>
-    <button class="nav-btn" data-tab="refer" onclick="switchTab('refer')"><span class="nav-ico">👥</span><span>Refer</span></button>
-    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="nav-ico">👛</span><span>Wallet</span></button>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+      <span>Earn</span>
+    </button>
+    <button class="nav-btn" data-tab="refer" onclick="switchTab('refer')">
+      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Refer</span>
+    </button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M16 13h5.5"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V6"/></svg>
+      <span>Wallet</span>
+    </button>
   </nav>
 
+  <!-- 3 Verified Referrals Popup (Only shown on Withdraw) -->
   <div id="refPopup" class="modal-bg">
     <div class="modal">
-      <div style="font-size:40px;margin-bottom:8px;">🔒</div>
+      <div class="modal-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </div>
       <h3>3 Verified Referrals Required</h3>
-      <p id="refPopupText">Withdraw karne ke liye minimum 3 verified referrals zaroori hain. Jisko aap refer karenge, uske ₹50 complete hote hi woh Verified count ho jayega.</p>
-      <button class="btn-lime btn-full" onclick="shareRefLink()">Invite Friends Now →</button>
+      <p id="refPopupText">To complete your withdrawal, please invite at least 3 verified friends. A referral becomes verified once they earn at least ₹50.</p>
+      <button class="btn-lime btn-full" onclick="closeModal('refPopup'); switchTab('refer'); shareRefLink();">Invite Friends Now →</button>
       <button class="btn-outline" onclick="closeModal('refPopup')">Close</button>
     </div>
   </div>
 
+  <!-- Force Join Popup -->
   <div id="forceJoinPopup" class="modal-bg">
     <div class="modal">
-      <div style="font-size:38px;margin-bottom:8px;">📢</div>
-      <h3>Join Channels First</h3>
-      <p>Ads dekhne ke liye neeche diye gaye Telegram channels join karein:</p>
+      <div class="modal-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </div>
+      <h3>Join Required Channels</h3>
+      <p>Please join the channels below to unlock TapRupee:</p>
       <div id="forceJoinList" style="margin-bottom:14px;"></div>
       <button class="btn-lime btn-full" onclick="syncApp()">I Joined — Verify →</button>
     </div>
@@ -351,47 +805,99 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const BOT_USERNAME = 'TapRupeeBot';
+    const DEFAULT_BOT_USERNAME = 'TapRupeeBot';
     let state = {
-      user: null, config: null,
-      referrals: { total: 0, verified: 0, required: 3, list: [] },
-      withdrawals: [], waitSeconds: 0, selectedMethod: 'upi', sdkLoaded: false
+      user: null,
+      config: null,
+      referrals: { total: 0, verified: 0, required: 3, verify_threshold: 50, list: [] },
+      withdrawals: [],
+      waitSeconds: 0,
+      selectedMethod: 'upi',
+      sdkLoaded: false
     };
     let cooldownInterval = null;
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
     }
+
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
     function switchTab(name) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'refer') updateRefLink();
     }
+
+    function getRefUrl() {
+      const uid = state.user?.telegram_id || tg?.initDataUnsafe?.user?.id || '';
+      const botUser = (state.config?.bot_username || DEFAULT_BOT_USERNAME).replace(/^@/, '');
+      return uid ? `https://t.me/${botUser}?start=ref_${uid}` : `https://t.me/${botUser}`;
+    }
+
+    function updateRefLink() {
+      document.getElementById('refLinkInput').value = getRefUrl();
+    }
+
     function copyText(text, okMsg = 'Copied!') {
-      navigator.clipboard?.writeText(text).then(() => showToast(okMsg)).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove(); showToast(okMsg);
-      });
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
     }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(okMsg);
+    }
+
+    function copyRefLink() {
+      updateRefLink();
+      copyText(getRefUrl(), 'Referral link copied!');
+    }
+
+    function shareRefLink() {
+      updateRefLink();
+      const url = getRefUrl();
+      const text = encodeURIComponent('Watch short ads and earn ₹1 per ad on TapRupee! Join with my link:');
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, '_blank');
+    }
+
     async function api(path, body = {}) {
       const res = await fetch(path, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': tg?.initData || '' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-telegram-init-data': tg?.initData || ''
+        },
         body: JSON.stringify(body)
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
       return data;
     }
+
     function loadMonetagSdk(url, zoneId) {
       if (state.sdkLoaded || !url || !zoneId) return;
       const s = document.createElement('script');
@@ -401,31 +907,42 @@
       document.head.appendChild(s);
       state.sdkLoaded = true;
     }
+
     async function syncApp() {
+      updateRefLink();
       try {
         const startParam = tg?.initDataUnsafe?.start_param || '';
         const data = await api('/api/user/sync', { startParam });
-        if (data.maintenance) { showToast('Bot maintenance mein hai, thodi der baad try karein.'); return; }
+
+        if (data.maintenance) {
+          showToast('TapRupee is under maintenance. Please check back soon.');
+          return;
+        }
         state.user = data.user;
         state.config = data.config;
         state.referrals = data.referrals;
         state.withdrawals = data.withdrawals || [];
         state.waitSeconds = data.wait_seconds || 0;
+
         loadMonetagSdk(data.config.monetag_sdk_url, data.config.monetag_zone_id);
 
         if (data.force_join && !data.force_join.joined) {
           document.getElementById('forceJoinList').innerHTML = data.force_join.missing.map(ch => {
             const clean = ch.replace(/^@/, '');
-            return `<a href="https://t.me/${esc(clean)}" target="_blank" style="display:block;padding:10px;margin-bottom:8px;background:#F4F8EC;border-radius:12px;font-weight:800;color:#124C2E;text-decoration:none;">Join @${esc(clean)} →</a>`;
+            return `<a href="https://t.me/${esc(clean)}" target="_blank" style="display:block;padding:11px;margin-bottom:8px;background:#F3F7EC;border-radius:12px;font-weight:800;color:#114A2C;text-decoration:none;">Join @${esc(clean)} →</a>`;
           }).join('');
           document.getElementById('forceJoinPopup').classList.add('show');
         } else {
           closeModal('forceJoinPopup');
         }
+
         renderUI();
         startCooldownTimer();
-      } catch (err) { showToast(err.message); }
+      } catch (err) {
+        showToast(err.message || 'Could not sync account.');
+      }
     }
+
     function startCooldownTimer() {
       clearInterval(cooldownInterval);
       if (state.waitSeconds <= 0) { updateButtons(); return; }
@@ -435,6 +952,7 @@
         if (state.waitSeconds <= 0) clearInterval(cooldownInterval);
       }, 1000);
     }
+
     function updateButtons() {
       const u = state.user, c = state.config;
       if (!u || !c) return;
@@ -443,10 +961,10 @@
       const taskBtn = document.getElementById('earnTaskBtn');
 
       if (u.task_required) {
-        heroBtn.disabled = false; heroBtn.textContent = 'Complete Task (Unlock Ads) →';
+        heroBtn.disabled = false; heroBtn.textContent = 'Complete Task →';
         watchBtn.disabled = true; watchBtn.textContent = 'Locked — Complete Task First';
-        taskBtn.disabled = false; taskBtn.textContent = 'Complete Compulsory Task →';
-        document.getElementById('cardTaskStatus').textContent = 'UNLOCKED NOW';
+        taskBtn.disabled = false; taskBtn.textContent = 'Complete Unlock Task →';
+        document.getElementById('cardTaskStatus').textContent = 'Ready to Unlock';
       } else if (state.waitSeconds > 0) {
         heroBtn.disabled = true; heroBtn.textContent = `Wait ${state.waitSeconds}s...`;
         watchBtn.disabled = true; watchBtn.textContent = `Next Ad in ${state.waitSeconds}s...`;
@@ -459,12 +977,17 @@
         document.getElementById('cardTaskStatus').textContent = `${u.ads_since_task}/${c.ads_per_task} Ads`;
       }
     }
+
     function renderUI() {
       const u = state.user, c = state.config;
       if (!u || !c) return;
+
       const bal = Number(u.balance || 0).toFixed(2);
+      const earned = Number(u.total_earned || 0).toFixed(2);
       document.getElementById('topBalance').textContent = bal;
       document.getElementById('walletBalance').textContent = bal;
+      document.getElementById('walletTotalEarned').textContent = earned;
+
       document.querySelectorAll('.cfg-reward').forEach(el => el.textContent = c.ad_reward);
       document.querySelectorAll('.cfg-cool').forEach(el => el.textContent = c.ad_cooldown_sec);
       document.querySelectorAll('.cfg-per-task').forEach(el => el.textContent = c.ads_per_task);
@@ -473,28 +996,37 @@
       document.getElementById('earnProgFill').style.width = pct + '%';
       document.getElementById('earnProgText').textContent = `${u.ads_since_task} / ${c.ads_per_task} Ads`;
       document.getElementById('earnTotalAds').textContent = `Total Ads: ${u.total_ads_watched}`;
-      document.getElementById('homeCycleTitle').textContent = u.task_required ? 'Compulsory Task Ready!' : `${u.ads_since_task} / ${c.ads_per_task} Ads Watched`;
-      document.getElementById('homeCycleSub').textContent = u.task_required ? 'Ye task complete karo aur agle 5 ads unlock karo' : `Har ${c.ads_per_task} ads ke baad 1 compulsory task unlock hoga`;
+      document.getElementById('homeCycleTitle').textContent = u.task_required
+        ? 'Unlock Task Ready'
+        : `${u.ads_since_task} / ${c.ads_per_task} Ads Watched`;
+      document.getElementById('homeCycleSub').textContent = u.task_required
+        ? 'Complete this task to unlock your next 5 ads'
+        : `Complete 1 quick task after every ${c.ads_per_task} ads`;
 
+      // Referrals (Clean — no 3-referral withdrawal rule shown here)
       const r = state.referrals;
-      document.getElementById('refVerifiedCount').textContent = r.verified;
-      document.getElementById('refRequiredCount').textContent = r.required;
       document.getElementById('refTotalCount').textContent = r.total;
-      document.getElementById('walletVerifiedRefs').textContent = r.verified;
-      document.getElementById('refLinkInput').value = `https://t.me/${BOT_USERNAME}?start=ref_${u.telegram_id}`;
+      document.getElementById('refActiveCount').textContent = r.verified;
+      updateRefLink();
 
       document.getElementById('refList').innerHTML = (r.list && r.list.length) ? r.list.map(f => `
         <div class="ref-row">
-          <div><strong>${esc(f.first_name || 'User')}</strong><div class="muted" style="font-size:11.5px;">Earned: ₹${Number(f.total_earned || 0).toFixed(0)} / ₹${r.verify_threshold}</div></div>
-          <span class="badge ${f.is_verified_ref ? 'b-paid' : 'b-pending'}">${f.is_verified_ref ? 'Verified ✓' : 'Pending'}</span>
+          <div>
+            <strong>${esc(f.first_name || 'User')}</strong>
+            <div class="muted" style="font-size:11.5px;">Earned: ₹${Number(f.total_earned || 0).toFixed(0)}</div>
+          </div>
+          <span class="badge ${f.is_verified_ref ? 'b-paid' : 'b-pending'}">
+            ${f.is_verified_ref ? 'Active' : 'Joined'}
+          </span>
         </div>
-      `).join('') : '<div class="muted">Abhi tak koi referral nahi hai.</div>';
+      `).join('') : '<div class="muted">You haven\'t invited any friends yet.</div>';
 
+      // Withdrawal History
       document.getElementById('withdrawHistory').innerHTML = state.withdrawals.length ? state.withdrawals.map(w => {
         let badgeHtml = `<span class="badge b-pending">Pending • Day ${w.day_number} of 7</span>`;
-        if (w.status === 'paid') badgeHtml = `<span class="badge b-paid">Paid ✓</span>`;
+        if (w.status === 'paid') badgeHtml = `<span class="badge b-paid">Paid</span>`;
         else if (w.status === 'rejected') badgeHtml = `<span class="badge b-rejected">Rejected</span>`;
-        else if (w.show_charity) badgeHtml = `<span class="badge b-charity">Charity Notice (Day 8)</span>`;
+        else if (w.show_charity) badgeHtml = `<span class="badge b-charity">Charity Notice</span>`;
 
         const charityHtml = w.show_charity ? `
           <div class="charity-box">
@@ -504,96 +1036,130 @@
           </div>
         ` : (w.admin_note ? `<div class="muted" style="margin-top:6px;">Note: ${esc(w.admin_note)}</div>` : '');
 
-        return `<div class="w-item"><div class="w-top"><div class="w-amt">${esc(w.display_amount)}</div>${badgeHtml}</div><div class="muted" style="font-size:12px;">${esc(w.method.toUpperCase())} • ${esc(w.payout_detail)}</div>${charityHtml}</div>`;
+        return `
+          <div class="w-item">
+            <div class="w-top">
+              <div class="w-amt">${esc(w.display_amount)}</div>
+              ${badgeHtml}
+            </div>
+            <div class="muted" style="font-size:12px;">${esc(w.method.toUpperCase())} • ${esc(w.payout_detail)}</div>
+            ${charityHtml}
+          </div>
+        `;
       }).join('') : '<div class="muted">No withdrawals yet.</div>';
 
       updateButtons();
     }
+
     function handlePrimaryEarn() {
       if (state.user?.task_required) handleCompleteTask();
       else handleWatchAd();
     }
+
     async function handleWatchAd() {
       if (!state.user || state.user.task_required || state.waitSeconds > 0) return;
       const zoneId = state.config?.monetag_zone_id;
       const showFn = zoneId ? window['show_' + zoneId] : null;
-      if (!zoneId) { showToast('Admin panel mein Monetag Zone ID set karo.'); return; }
-      if (typeof showFn !== 'function') { showToast('Ad load ho raha hai, 2 sec baad dubara tap karo.'); return; }
+      if (!zoneId) { showToast('Ads are not configured yet. Please check back later.'); return; }
+      if (typeof showFn !== 'function') { showToast('Loading ad, please tap again in 2 seconds.'); return; }
+
       try {
         await showFn();
         const res = await api('/api/user/watch-ad');
         state.user = res.user;
         state.waitSeconds = res.wait_seconds || 10;
-        showToast(`+₹${state.config.ad_reward} added!`);
-        renderUI(); startCooldownTimer();
-      } catch (err) { showToast(err?.message || 'Ad complete nahi hua.'); }
+        showToast(`+₹${state.config.ad_reward} credited to your wallet!`);
+        renderUI();
+        startCooldownTimer();
+      } catch (err) {
+        showToast(err?.message || 'Ad was closed before completion.');
+      }
     }
+
     async function handleCompleteTask() {
-      if (!state.user?.task_required) { showToast(`Pehle ${state.config?.ads_per_task || 5} ads poore karo.`); return; }
+      if (!state.user?.task_required) {
+        showToast(`Watch ${state.config?.ads_per_task || 5} ads first to unlock this task.`);
+        return;
+      }
       const c = state.config;
       try {
         if (c.monetag_task_mode === 'direct' && c.monetag_direct_link) {
           if (tg?.openLink) tg.openLink(c.monetag_direct_link);
           else window.open(c.monetag_direct_link, '_blank');
-          showToast('Task page open hua — 15 sec wait karo verify hone ke liye...');
+
+          showToast('Task opened — please wait 15 seconds to verify.');
           const btn = document.getElementById('earnTaskBtn');
           btn.disabled = true;
           let sec = 15;
           const timer = setInterval(async () => {
-            sec--; btn.textContent = `Verifying Task (${sec}s)...`;
+            sec--;
+            btn.textContent = `Verifying Task (${sec}s)...`;
             if (sec <= 0) {
               clearInterval(timer);
-              const res = await api('/api/user/complete-task');
-              state.user = res.user;
-              showToast('Task completed! Agle 5 ads unlock ho gaye.');
-              renderUI();
+              try {
+                const res = await api('/api/user/complete-task');
+                state.user = res.user;
+                showToast('Task verified! Next 5 ads unlocked.');
+                renderUI();
+              } catch (e) {
+                showToast(e.message || 'Verification failed.');
+                renderUI();
+              }
             }
           }, 1000);
         } else {
           const showFn = c.monetag_zone_id ? window['show_' + c.monetag_zone_id] : null;
-          if (typeof showFn !== 'function') { showToast('Monetag SDK ready nahi hai.'); return; }
+          if (typeof showFn !== 'function') { showToast('Ad network is still loading, please retry.'); return; }
           await showFn('pop');
           const res = await api('/api/user/complete-task');
           state.user = res.user;
-          showToast('Task completed! Agle 5 ads unlock ho gaye.');
+          showToast('Task completed! Next 5 ads unlocked.');
           renderUI();
         }
-      } catch (err) { showToast(err?.message || 'Task incomplete.'); }
+      } catch (err) {
+        showToast(err?.message || 'Task was not completed.');
+      }
     }
+
     function selectMethod(method, btn) {
       state.selectedMethod = method;
       document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const input = document.getElementById('payoutInput');
       if (method === 'upi') input.placeholder = 'Enter your UPI ID (e.g. name@upi)';
-      else if (method === 'google_play') input.placeholder = 'Enter your Email / Telegram @username for code';
-      else input.placeholder = 'Enter your USDT BEP-20 (BSC) Wallet Address (0x...)';
+      else if (method === 'google_play') input.placeholder = 'Enter your email or @username for redeem code';
+      else input.placeholder = 'Enter your USDT BEP-20 wallet address (0x...)';
     }
+
     async function submitWithdraw() {
       const detail = document.getElementById('payoutInput').value.trim();
-      if (!detail) { showToast('Payout detail enter karo.'); return; }
+      if (!detail) { showToast('Please enter your payout details.'); return; }
+
       const btn = document.getElementById('withdrawBtn');
       btn.disabled = true;
       try {
-        const res = await api('/api/user/withdraw', { method: state.selectedMethod, payout_detail: detail });
+        const res = await api('/api/user/withdraw', {
+          method: state.selectedMethod,
+          payout_detail: detail
+        });
+
         if (res.needs_referrals) {
-          document.getElementById('refPopupText').textContent = `Aapke abhi ${res.verified_refs} / ${res.required_refs} verified referrals hain. Withdraw karne ke liye 3 verified friends chahiye (har friend ka ₹50 earn hona zaroori hai).`;
+          document.getElementById('refPopupText').textContent =
+            `You currently have ${res.verified_refs} of ${res.required_refs} verified referrals. Invite at least ${res.required_refs} friends who each earn ₹50 to unlock your withdrawal.`;
           document.getElementById('refPopup').classList.add('show');
         } else if (res.ok) {
           document.getElementById('payoutInput').value = '';
-          showToast(res.message || 'Withdrawal requested!');
+          showToast(res.message || 'Withdrawal request submitted!');
           await syncApp();
         }
-      } catch (err) { showToast(err.message); }
-      finally { btn.disabled = false; }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
-    function shareRefLink() {
-      const url = document.getElementById('refLinkInput').value;
-      const text = encodeURIComponent('Ads dekho aur ₹1 per ad kamao! TapRupee join karo:');
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`;
-      if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, '_blank');
-    }
+
+    updateRefLink();
     syncApp();
   </script>
 </body>
