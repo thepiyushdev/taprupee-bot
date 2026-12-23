@@ -151,7 +151,7 @@ app.post('/api/webhook', async (req, res) => {
       const parts = text.split(/\s+/);
       const rawRef = parts[1] || '';
       const settings = await getSettings();
-      const threshold = parseFloat(settings.ref_verify_earning || '50');
+      const threshold = parseFloat(settings.ref_verify_earning || '30');
 
       const { data: existing } = await supabase
         .from('users')
@@ -204,7 +204,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
     const ip = getClientIp(req);
     const startParam = req.body?.startParam || '';
     const settings = await getSettings();
-    const threshold = parseFloat(settings.ref_verify_earning || '50');
+    const threshold = parseFloat(settings.ref_verify_earning || '30');
 
     if (settings.maintenance_mode === 'true') {
       return res.json({ maintenance: true });
@@ -324,10 +324,10 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
         ad_reward: parseFloat(settings.ad_reward || '1'),
         ad_cooldown_sec: cooldownSec,
         ads_per_task: parseInt(settings.ads_per_task || '5', 10),
-        min_withdraw_upi: parseFloat(settings.min_withdraw_upi || '50'),
-        min_withdraw_play: parseFloat(settings.min_withdraw_play || '50'),
-        min_withdraw_usdt_inr: parseFloat(settings.min_withdraw_usdt_inr || '50'),
-        usdt_display_amount: settings.usdt_display_amount || '0.50',
+        min_withdraw_upi: parseFloat(settings.min_withdraw_upi || '30'),
+        min_withdraw_play: parseFloat(settings.min_withdraw_play || '30'),
+        min_withdraw_usdt_inr: parseFloat(settings.min_withdraw_usdt_inr || '30'),
+        usdt_display_amount: settings.usdt_display_amount || '0.30',
         monetag_zone_id: settings.monetag_zone_id || DEFAULT_ZONE_ID,
         monetag_sdk_url: settings.monetag_sdk_url || DEFAULT_SDK_URL,
         monetag_task_mode: 'direct',
@@ -367,7 +367,7 @@ app.post('/api/user/watch-ad', requireUser, async (req, res) => {
 
     const reward = parseFloat(settings.ad_reward || '1');
     const adsPerTask = parseInt(settings.ads_per_task || '5', 10);
-    const refVerifyThreshold = parseFloat(settings.ref_verify_earning || '50');
+    const refVerifyThreshold = parseFloat(settings.ref_verify_earning || '30');
 
     const wasVerified = Boolean(user.is_verified_ref);
     const newBalance = Number(user.balance) + reward;
@@ -450,10 +450,10 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
     const { data: user } = await supabase.from('users').select('*').eq('telegram_id', tgId).single();
     if (!user || user.is_banned) return res.status(403).json({ error: 'Account restricted' });
 
-    let minInr = 50;
-    if (method === 'upi') minInr = parseFloat(settings.min_withdraw_upi || '50');
-    else if (method === 'google_play') minInr = parseFloat(settings.min_withdraw_play || '50');
-    else if (method === 'usdt_bep20') minInr = parseFloat(settings.min_withdraw_usdt_inr || '50');
+    let minInr = 30;
+    if (method === 'upi') minInr = parseFloat(settings.min_withdraw_upi || '30');
+    else if (method === 'google_play') minInr = parseFloat(settings.min_withdraw_play || '30');
+    else if (method === 'usdt_bep20') minInr = parseFloat(settings.min_withdraw_usdt_inr || '30');
 
     const reqAmount = amount !== undefined && amount !== '' ? Number(amount) : minInr;
     if (isNaN(reqAmount) || reqAmount < minInr) {
@@ -467,7 +467,7 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
     if (method === 'google_play') {
       displayAmount = `₹${reqAmount} Redeem Code`;
     } else if (method === 'usdt_bep20') {
-      const baseUsdt = parseFloat(settings.usdt_display_amount || '0.50');
+      const baseUsdt = parseFloat(settings.usdt_display_amount || '0.30');
       const usdtVal = ((reqAmount / minInr) * baseUsdt).toFixed(2);
       displayAmount = `$${usdtVal} USDT (BEP-20)`;
     }
