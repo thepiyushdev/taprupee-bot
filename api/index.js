@@ -11,14 +11,12 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || '';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const APP_URL = (process.env.APP_URL || '').replace(/\/$/, '');
 
+const DEFAULT_ZONE_ID = '10904838';
+const DEFAULT_SDK_URL = 'https://libtl.com/sdk.js';
+const DEFAULT_DIRECT_LINK = 'https://uplcm.com/4/9370719';
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-let cachedBotUsername = "";
-async function getBotUsername() {
-  if (cachedBotUsername) return cachedBotUsername;
-  const me = await tgApi("getMe", {}).catch(() => null);
-  if (me?.ok && me?.result?.username) cachedBotUsername = me.result.username;
-  return cachedBotUsername || "TapRupeeBot_bot";
-}
+let cachedBotUsername = '';
 
 async function tgApi(method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
@@ -27,6 +25,13 @@ async function tgApi(method, payload) {
     body: JSON.stringify(payload)
   });
   return res.json();
+}
+
+async function getBotUsername() {
+  if (cachedBotUsername) return cachedBotUsername;
+  const me = await tgApi('getMe', {}).catch(() => null);
+  if (me?.ok && me?.result?.username) cachedBotUsername = me.result.username;
+  return cachedBotUsername || 'TapRupeeBot_bot';
 }
 
 function verifyInitData(initData) {
@@ -64,6 +69,38 @@ function getClientIp(req) {
   const xff = req.headers['x-forwarded-for'];
   if (xff) return String(xff).split(',')[0].trim();
   return req.socket?.remoteAddress || 'unknown';
+}
+
+async function resolveValidReferrer(tgId, rawRef) {
+  if (!rawRef) return null;
+  const clean = String(rawRef).trim().replace(/^ref_/i, '');
+  const parsed = parseInt(clean, 10);
+  if (isNaN(parsed) || parsed === tgId) return null;
+
+  const { data: refUser } = await supabase
+    .from('users')
+    .select('telegram_id, referred_by')
+    .eq('telegram_id', parsed)
+    .maybeSingle();
+
+  if (!refUser || refUser.referred_by === tgId) return null;
+  return parsed;
+}
+
+async function notifyRefPending(referrerId, firstName, username, threshold) {
+  const handle = username ? ` (@${username})` : '';
+  await tgApi('sendMessage', {
+    chat_id: referrerId,
+    text: `New Referral Joined!\n\nFriend: ${firstName || 'User'}${handle}\nStatus: Pending\n\nThis referral will be automatically approved once they earn ₹${threshold}.`
+  }).catch(() => {});
+}
+
+async function notifyRefApproved(referrerId, firstName, username) {
+  const handle = username ? ` (@${username})` : '';
+  await tgApi('sendMessage', {
+    chat_id: referrerId,
+    text: `Referral Approved!\n\nFriend: ${firstName || 'User'}${handle}\nStatus: Approved\n\nYour friend has reached the earning milestone and is now counted as a verified referral.`
+  }).catch(() => {});
 }
 
 async function checkForceJoin(telegramId, settings) {
@@ -106,53 +143,51 @@ app.post('/api/webhook', async (req, res) => {
     if (!msg?.from?.id) return res.json({ ok: true });
 
     const tgId = msg.from.id;
+    const firstName = msg.from.first_name || 'User';
+    const username = msg.from.username || '';
     const text = (msg.text || '').trim();
 
     if (text.startsWith('/start')) {
-      const parts = text.split(' ');
-      let refId = null;
-      if (parts[1]) {
-        const cleanRef = parts[1].replace(/^ref_/, '');
-        const parsed = parseInt(cleanRef, 10);
-        if (!isNaN(parsed) && parsed !== tgId) refId = parsed;
-      }
+      const parts = text.split(/\s+/);
+      const rawRef = parts[1] || '';
+      const settings = await getSettings();
+      const threshold = parseFloat(settings.ref_verify_earning || '50');
 
       const { data: existing } = await supabase
         .from('users')
-        .select('telegram_id')
+        .select('telegram_id, referred_by, total_ads_watched')
         .eq('telegram_id', tgId)
         .maybeSingle();
 
       if (!existing) {
-        let validRef = null;
-        if (refId) {
-          const { data: refUser } = await supabase
-            .from('users')
-            .select('telegram_id')
-            .eq('telegram_id', refId)
-            .maybeSingle();
-          if (refUser) validRef = refId;
-        }
-
+        const validRef = await resolveValidReferrer(tgId, rawRef);
         await supabase.from('users').insert({
           telegram_id: tgId,
-          username: msg.from.username || '',
-          first_name: msg.from.first_name || 'User',
+          username,
+          first_name: firstName,
           referred_by: validRef
         });
+        if (validRef) {
+          await notifyRefPending(validRef, firstName, username, threshold);
+        }
       } else {
-        await supabase.from('users').update({
-          is_blocked: false,
-          username: msg.from.username || '',
-          first_name: msg.from.first_name || 'User'
-        }).eq('telegram_id', tgId);
+        const patch = { is_blocked: false, username, first_name: firstName };
+        let attachedRef = null;
+        if (!existing.referred_by && (existing.total_ads_watched || 0) === 0 && rawRef) {
+          attachedRef = await resolveValidReferrer(tgId, rawRef);
+          if (attachedRef) patch.referred_by = attachedRef;
+        }
+        await supabase.from('users').update(patch).eq('telegram_id', tgId);
+        if (attachedRef) {
+          await notifyRefPending(attachedRef, firstName, username, threshold);
+        }
       }
 
       await tgApi('sendMessage', {
         chat_id: tgId,
-        text: 'Welcome to TapRupee! Ads dekho, ₹1 per ad kamao aur UPI, Google Play ya USDT BEP-20 mein withdraw karo.',
+        text: 'Welcome to TapRupee!\n\nWatch short ads to earn ₹1 per ad and withdraw via UPI, Google Play Redeem Code, or USDT (BEP-20).',
         reply_markup: {
-          inline_keyboard: [[{ text: '🚀 Start Earning', web_app: { url: APP_URL } }]]
+          inline_keyboard: [[{ text: 'Start Earning', web_app: { url: APP_URL } }]]
         }
       });
     }
@@ -169,6 +204,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
     const ip = getClientIp(req);
     const startParam = req.body?.startParam || '';
     const settings = await getSettings();
+    const threshold = parseFloat(settings.ref_verify_earning || '50');
 
     if (settings.maintenance_mode === 'true') {
       return res.json({ maintenance: true });
@@ -181,18 +217,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
       .maybeSingle();
 
     if (!user) {
-      let validRef = null;
-      const cleanRef = String(startParam).replace(/^ref_/, '');
-      const parsedRef = parseInt(cleanRef, 10);
-      if (!isNaN(parsedRef) && parsedRef !== tgUser.id) {
-        const { data: refExists } = await supabase
-          .from('users')
-          .select('telegram_id')
-          .eq('telegram_id', parsedRef)
-          .maybeSingle();
-        if (refExists) validRef = parsedRef;
-      }
-
+      const validRef = await resolveValidReferrer(tgUser.id, startParam);
       const { data: created, error } = await supabase
         .from('users')
         .insert({
@@ -206,12 +231,30 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
         .single();
       if (error) throw error;
       user = created;
+      if (validRef) {
+        await notifyRefPending(validRef, user.first_name, user.username, threshold);
+      }
     } else {
-      await supabase.from('users').update({
+      const patch = {
         ip_address: ip,
         username: tgUser.username || user.username,
         first_name: tgUser.first_name || user.first_name
-      }).eq('telegram_id', tgUser.id);
+      };
+      let attachedRef = null;
+      if (!user.referred_by && (user.total_ads_watched || 0) === 0 && startParam) {
+        attachedRef = await resolveValidReferrer(tgUser.id, startParam);
+        if (attachedRef) patch.referred_by = attachedRef;
+      }
+      const { data: updated } = await supabase
+        .from('users')
+        .update(patch)
+        .eq('telegram_id', tgUser.id)
+        .select('*')
+        .single();
+      if (updated) user = updated;
+      if (attachedRef) {
+        await notifyRefPending(attachedRef, user.first_name, user.username, threshold);
+      }
     }
 
     if (user.is_banned) {
@@ -272,7 +315,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
         total: totalRefs,
         verified: verifiedRefs,
         required: parseInt(settings.min_verified_refs || '3', 10),
-        verify_threshold: parseFloat(settings.ref_verify_earning || '50'),
+        verify_threshold: threshold,
         list: (refs || []).slice(0, 50)
       },
       withdrawals,
@@ -285,10 +328,10 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
         min_withdraw_play: parseFloat(settings.min_withdraw_play || '50'),
         min_withdraw_usdt_inr: parseFloat(settings.min_withdraw_usdt_inr || '50'),
         usdt_display_amount: settings.usdt_display_amount || '0.50',
-        monetag_zone_id: settings.monetag_zone_id || '',
-        monetag_sdk_url: settings.monetag_sdk_url || '',
-        monetag_task_mode: settings.monetag_task_mode || 'pop',
-        monetag_direct_link: settings.monetag_direct_link || ''
+        monetag_zone_id: settings.monetag_zone_id || DEFAULT_ZONE_ID,
+        monetag_sdk_url: settings.monetag_sdk_url || DEFAULT_SDK_URL,
+        monetag_task_mode: 'direct',
+        monetag_direct_link: settings.monetag_direct_link || DEFAULT_DIRECT_LINK
       }
     });
   } catch (err) {
@@ -307,7 +350,7 @@ app.post('/api/user/watch-ad', requireUser, async (req, res) => {
     if (!user || user.is_banned) return res.status(403).json({ error: 'Account restricted' });
 
     if (user.task_required) {
-      return res.status(400).json({ error: 'Complete the compulsory task first to unlock more ads.' });
+      return res.status(400).json({ error: 'Complete the unlock task first to watch more ads.' });
     }
 
     const cooldownSec = parseInt(settings.ad_cooldown_sec || '10', 10);
@@ -326,11 +369,12 @@ app.post('/api/user/watch-ad', requireUser, async (req, res) => {
     const adsPerTask = parseInt(settings.ads_per_task || '5', 10);
     const refVerifyThreshold = parseFloat(settings.ref_verify_earning || '50');
 
+    const wasVerified = Boolean(user.is_verified_ref);
     const newBalance = Number(user.balance) + reward;
     const newTotalEarned = Number(user.total_earned) + reward;
     const newAdsSinceTask = user.ads_since_task + 1;
     const needsTask = newAdsSinceTask >= adsPerTask;
-    const nowVerifiedRef = user.is_verified_ref || newTotalEarned >= refVerifyThreshold;
+    const nowVerifiedRef = wasVerified || newTotalEarned >= refVerifyThreshold;
 
     const { data: updated, error } = await supabase
       .from('users')
@@ -349,6 +393,11 @@ app.post('/api/user/watch-ad', requireUser, async (req, res) => {
       .single();
 
     if (error) throw error;
+
+    if (!wasVerified && nowVerifiedRef && user.referred_by) {
+      await notifyRefApproved(user.referred_by, user.first_name, user.username);
+    }
+
     res.json({ ok: true, user: updated, wait_seconds: cooldownSec });
   } catch (err) {
     console.error('Watch ad error:', err);
@@ -402,26 +451,25 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
     if (!user || user.is_banned) return res.status(403).json({ error: 'Account restricted' });
 
     let minInr = 50;
-    if (method === "upi") minInr = parseFloat(settings.min_withdraw_upi || "50");
-    else if (method === "google_play") minInr = parseFloat(settings.min_withdraw_play || "50");
-    else if (method === "usdt_bep20") minInr = parseFloat(settings.min_withdraw_usdt_inr || "50");
+    if (method === 'upi') minInr = parseFloat(settings.min_withdraw_upi || '50');
+    else if (method === 'google_play') minInr = parseFloat(settings.min_withdraw_play || '50');
+    else if (method === 'usdt_bep20') minInr = parseFloat(settings.min_withdraw_usdt_inr || '50');
 
-    const reqAmount = amount !== undefined && amount !== "" ? Number(amount) : minInr;
+    const reqAmount = amount !== undefined && amount !== '' ? Number(amount) : minInr;
     if (isNaN(reqAmount) || reqAmount < minInr) {
       return res.status(400).json({ error: `Minimum withdrawal is ₹${minInr}.` });
     }
     if (Number(user.balance) < reqAmount) {
-      return res.status(400).json({ error: "Insufficient balance." });
+      return res.status(400).json({ error: 'Insufficient balance.' });
     }
 
     let displayAmount = `₹${reqAmount}`;
-    if (method === "google_play") {
+    if (method === 'google_play') {
       displayAmount = `₹${reqAmount} Redeem Code`;
-    } else if (method === "usdt_bep20") {
-      const baseUsdt = parseFloat(settings.usdt_display_amount || "0.50");
+    } else if (method === 'usdt_bep20') {
+      const baseUsdt = parseFloat(settings.usdt_display_amount || '0.50');
       const usdtVal = ((reqAmount / minInr) * baseUsdt).toFixed(2);
-      displayAmount = `${usdtVal} USDT (BEP-20)`;
-    } balance required.` });
+      displayAmount = `$${usdtVal} USDT (BEP-20)`;
     }
 
     const requiredRefs = parseInt(settings.min_verified_refs || '3', 10);
@@ -639,7 +687,7 @@ app.post('/api/admin/withdrawals/action', requireAdmin, async (req, res) => {
       for (const w of (targetRows || [])) {
         await tgApi('sendMessage', {
           chat_id: w.telegram_id,
-          text: `✅ Your withdrawal of ${w.display_amount} (${w.method.toUpperCase()}) has been approved and paid!${admin_note ? `\nNote: ${admin_note}` : ''}`
+          text: `Your withdrawal of ${w.display_amount} (${w.method.toUpperCase()}) has been approved and paid!${admin_note ? `\nNote: ${admin_note}` : ''}`
         }).catch(() => {});
       }
     } else if (action === 'force_charity') {

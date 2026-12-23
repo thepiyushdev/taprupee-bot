@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://libtl.com/sdk.js" data-zone="10904838" data-sdk="show_10904838"></script>
   <style>
     :root {
       --bg: #F3F7EC;
@@ -1080,7 +1081,7 @@
       waitSeconds: 0,
       selectedMethod: null,
       txFilter: 'all',
-      sdkLoaded: false
+      sdkLoaded: true, adBusy: false, taskInProgress: false, taskLinkOpened: false
     };
     let cooldownInterval = null;
 
@@ -1353,23 +1354,28 @@
 
     async function api(path, body = {}) {
       const res = await fetch(path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': tg?.initData || '' },
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-telegram-init-data": tg?.initData || "" },
         body: JSON.stringify(body)
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch {
+        throw new Error("Server error (" + res.status + "). Please try again.");
+      }
+      if (!res.ok) throw new Error(data.error || "Request failed");
       return data;
     }
 
     function loadMonetagSdk(url, zoneId) {
-      if (state.sdkLoaded || !url || !zoneId) return;
-      const s = document.createElement('script');
-      s.src = url;
-      s.setAttribute('data-zone', zoneId);
-      s.setAttribute('data-sdk', 'show_' + zoneId);
+      const z = zoneId || "10904838";
+      const u = url || "https://libtl.com/sdk.js";
+      if (document.querySelector(`script[data-zone="${z}"]`)) return;
+      const s = document.createElement("script");
+      s.src = u;
+      s.setAttribute("data-zone", z);
+      s.setAttribute("data-sdk", "show_" + z);
       document.head.appendChild(s);
-      state.sdkLoaded = true;
     }
 
     async function syncApp() {
@@ -1496,67 +1502,107 @@
     }
 
     async function handleWatchAd() {
-      if (!state.user || state.user.task_required || state.waitSeconds > 0) return;
-      const zoneId = state.config?.monetag_zone_id;
-      const showFn = zoneId ? window['show_' + zoneId] : null;
-      if (!zoneId) { showToast('Ads are not configured yet. Please check back later.'); return; }
-      if (typeof showFn !== 'function') { showToast('Loading ad, please tap again in 2 seconds.'); return; }
+      if (!state.user) return;
+      if (state.user.task_required || state.taskInProgress) {
+        showToast("Watch Ad is locked! Complete the unlock task first.");
+        switchTab("earn");
+        return;
+      }
+      if (state.waitSeconds > 0 || state.adBusy) return;
 
+      const zoneId = state.config?.monetag_zone_id || "10904838";
+      const showFn = window["show_" + zoneId];
+      if (typeof showFn !== "function") {
+        showToast("Ad is loading, please tap again in 2 seconds.");
+        return;
+      }
+
+      state.adBusy = true;
       try {
         await showFn();
-        const res = await api('/api/user/watch-ad');
+        const res = await api("/api/user/watch-ad");
         state.user = res.user;
         state.waitSeconds = res.wait_seconds || 10;
-        showToast(`+₹${state.config.ad_reward} credited to your wallet!`);
+        if (state.user.task_required) {
+          state.taskLinkOpened = false;
+          showToast("+₹" + state.config.ad_reward + " added! Now complete 1 task to unlock more ads.");
+        } else {
+          showToast("+₹" + state.config.ad_reward + " credited to your wallet!");
+        }
         renderUI();
         startCooldownTimer();
       } catch (err) {
-        showToast(err?.message || 'Ad was closed before completion.');
+        showToast(err?.message || "Ad was closed before completion.");
+      } finally {
+        state.adBusy = false;
       }
     }
 
     async function handleCompleteTask() {
       if (!state.user?.task_required) {
-        showToast(`Watch ${state.config?.ads_per_task || 5} ads first to unlock this task.`);
+        showToast("Watch " + (state.config?.ads_per_task || 5) + " ads first to unlock this task.");
         return;
       }
-      const c = state.config;
-      try {
-        if (c.monetag_task_mode === 'direct' && c.monetag_direct_link) {
-          if (tg?.openLink) tg.openLink(c.monetag_direct_link);
-          else window.open(c.monetag_direct_link, '_blank');
+      if (state.taskInProgress) {
+        showToast("Task verification is already running...");
+        return;
+      }
 
-          showToast('Task opened — please wait 15 seconds to verify.');
-          const btn = document.getElementById('earnTaskBtn');
-          btn.disabled = true;
-          let sec = 15;
-          const timer = setInterval(async () => {
-            sec--;
-            btn.textContent = `Verifying Task (${sec}s)...`;
-            if (sec <= 0) {
-              clearInterval(timer);
-              try {
-                const res = await api('/api/user/complete-task');
-                state.user = res.user;
-                showToast('Task verified! Next 5 ads unlocked.');
-                renderUI();
-              } catch (e) {
-                showToast(e.message || 'Verification failed.');
-                renderUI();
-              }
-            }
-          }, 1000);
-        } else {
-          const showFn = c.monetag_zone_id ? window['show_' + c.monetag_zone_id] : null;
-          if (typeof showFn !== 'function') { showToast('Ad network is still loading, please retry.'); return; }
-          await showFn('pop');
-          const res = await api('/api/user/complete-task');
-          state.user = res.user;
-          showToast('Task completed! Next 5 ads unlocked.');
-          renderUI();
-        }
-      } catch (err) {
-        showToast(err?.message || 'Task was not completed.');
+      const directUrl = state.config?.monetag_direct_link || "https://uplcm.com/4/9370719";
+      const taskBtn = document.getElementById("earnTaskBtn");
+      const heroBtn = document.getElementById("heroActionBtn");
+
+      // Open direct link strictly ONCE per 5-ad cycle
+      if (!state.taskLinkOpened) {
+        state.taskLinkOpened = true;
+        state.taskInProgress = true;
+        if (tg?.openLink) tg.openLink(directUrl);
+        else window.open(directUrl, "_blank");
+
+        showToast("Task opened! Wait 15 seconds to unlock your next 5 ads.");
+        taskBtn.disabled = true;
+        heroBtn.disabled = true;
+
+        let sec = 15;
+        taskBtn.textContent = "Verifying Task (" + sec + "s)...";
+        heroBtn.textContent = "Verifying (" + sec + "s)...";
+
+        const timer = setInterval(async () => {
+          sec--;
+          if (sec > 0) {
+            taskBtn.textContent = "Verifying Task (" + sec + "s)...";
+            heroBtn.textContent = "Verifying (" + sec + "s)...";
+            return;
+          }
+          clearInterval(timer);
+          await finishTaskUnlock();
+        }, 1000);
+      } else {
+        // Retry verification without re-opening the direct link
+        state.taskInProgress = true;
+        taskBtn.disabled = true;
+        heroBtn.disabled = true;
+        await finishTaskUnlock();
+      }
+    }
+
+    async function finishTaskUnlock() {
+      try {
+        const res = await api("/api/user/complete-task");
+        state.user = res.user;
+        state.taskLinkOpened = false;
+        state.taskInProgress = false;
+        showToast("Task completed! Next 5 ads unlocked.");
+        renderUI();
+      } catch (e) {
+        state.taskInProgress = false;
+        showToast(e.message || "Tap again to finish task verification.");
+        const taskBtn = document.getElementById("earnTaskBtn");
+        const heroBtn = document.getElementById("heroActionBtn");
+        taskBtn.disabled = false;
+        heroBtn.disabled = false;
+        taskBtn.textContent = "Verify & Unlock Ads →";
+        heroBtn.textContent = "Verify Task →";
       }
     }
 
