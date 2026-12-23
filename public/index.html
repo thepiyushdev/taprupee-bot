@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TapRupee</title>
+  <link rel="icon" href="/images/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -11,11 +12,10 @@
   <style>
     :root {
       --bg: #F3F7EC;
-      --card-dark: #114A2C;
-      --card-dark-2: #1A633C;
+      --card-dark: #0A4022;
+      --card-dark-2: #125831;
       --lime: #BCEF59;
-      --lime-hover: #AFEA43;
-      --lime-text: #0C351F;
+      --lime-text: #0A311B;
       --sage-card: #E9F2DB;
       --sage-border: #D5E5BD;
       --text-dark: #10321E;
@@ -45,16 +45,14 @@
       align-items: center;
       gap: 10px;
     }
-    .brand-logo {
+    .brand-logo-img {
       width: 40px;
       height: 40px;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #114A2C, #1E7647);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(17, 74, 44, 0.22);
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(10, 64, 34, 0.25);
       flex-shrink: 0;
+      display: block;
     }
     .brand-name {
       font-size: 20px;
@@ -84,7 +82,7 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #176A3D;
+      background: #146337;
       color: var(--lime);
       display: inline-flex;
       align-items: center;
@@ -111,24 +109,24 @@
 
     /* Hero Card */
     .hero-card {
-      background: linear-gradient(145deg, #0E4528 0%, #1B6840 100%);
+      background: linear-gradient(135deg, #0D4B26 0%, #053E1B 58%, #013614 100%);
       border-radius: 26px;
       padding: 24px 20px;
       color: var(--white);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 12px 26px rgba(14, 69, 40, 0.18);
+      box-shadow: 0 12px 26px rgba(5, 62, 27, 0.22);
       margin-bottom: 16px;
     }
     .hero-card::before {
       content: '';
       position: absolute;
-      width: 210px;
-      height: 210px;
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(188, 239, 89, 0.16) 0%, rgba(188, 239, 89, 0) 72%);
-      right: -40px;
-      bottom: -55px;
+      background: radial-gradient(circle, rgba(188, 239, 89, 0.14) 0%, rgba(188, 239, 89, 0) 70%);
+      right: -35px;
+      bottom: -45px;
       pointer-events: none;
     }
     .hero-title {
@@ -143,20 +141,23 @@
     .hero-sub {
       font-size: 13.5px;
       color: #CBE3D4;
-      max-width: 66%;
+      max-width: 60%;
       line-height: 1.45;
       margin-bottom: 20px;
       position: relative;
       z-index: 2;
     }
-    .hero-art {
+    .hero-art-img {
       position: absolute;
-      right: 14px;
-      bottom: 20px;
-      width: 96px;
-      height: 96px;
+      right: 4px;
+      bottom: 8px;
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
       z-index: 1;
       pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 96%);
+      mask-image: radial-gradient(circle, #000 54%, transparent 96%);
     }
     .btn-lime {
       background: var(--lime);
@@ -233,40 +234,40 @@
       margin-bottom: 18px;
     }
     .action-card {
-      background: var(--card-dark);
+      background: linear-gradient(165deg, #0E4B27 0%, #073318 100%);
       border-radius: 22px;
-      padding: 13px;
+      padding: 11px 11px 14px;
       color: var(--white);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 202px;
+      min-height: 214px;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(17, 74, 44, 0.14);
+      box-shadow: 0 8px 20px rgba(7, 51, 24, 0.18);
       transition: transform 0.12s ease;
     }
     .action-card:active { transform: scale(0.98); }
     .action-visual {
-      height: 98px;
+      width: 100%;
+      height: 114px;
       border-radius: 15px;
-      background: linear-gradient(145deg, #185F39, #0D3C23);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
       overflow: hidden;
+      margin-bottom: 12px;
+      background: #042E14;
       position: relative;
     }
-    .action-visual.lime-box {
-      background: linear-gradient(145deg, #74BC2E, #B4EC51);
-      border: none;
+    .action-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .action-foot {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 6px;
+      padding: 0 3px;
     }
     .action-name { font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.2px; }
     .action-meta { font-size: 11.5px; color: var(--lime); font-weight: 700; margin-top: 4px; }
@@ -290,7 +291,21 @@
       box-shadow: 0 6px 18px rgba(16, 50, 30, 0.05);
       margin-bottom: 16px;
     }
-    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 7px; letter-spacing: -0.2px; }
+    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.2px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .panel-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(10, 64, 34, 0.14);
+    }
     .muted { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
 
     .prog-track {
@@ -373,11 +388,11 @@
     .b-pending { background: #FFF3D1; color: #9A6400; }
     .b-paid { background: #DFF7E5; color: #126B35; }
     .b-rejected { background: #FDE2E2; color: #B42323; }
-    .b-charity { background: #114A2C; color: #BCEF59; }
+    .b-charity { background: #0A4022; color: #BCEF59; }
 
     .charity-box {
       margin-top: 10px;
-      background: #0F4729;
+      background: #0A4022;
       color: #FFFFFF;
       border-radius: 14px;
       padding: 12px;
@@ -554,12 +569,7 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo" aria-label="TapRupee Logo">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <rect x="2.5" y="2.5" width="19" height="19" rx="6" stroke="#BCEF59" stroke-width="1.6" stroke-opacity="0.45"/>
-          <path d="M8 7.5H16M8 11H15.5M11.5 7.5C13.3 7.5 14.3 8.5 14.3 9.75C14.3 11.2 13.1 12.2 11.2 12.2H8.5L14.5 17.5" stroke="#BCEF59" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
+      <img src="/images/logo.png" alt="TapRupee" class="brand-logo-img" />
       <div class="brand-name">TapRupee</div>
     </div>
     <div class="top-right">
@@ -587,22 +597,14 @@
         <div class="hero-title">Watch. Earn.<br>Withdraw.</div>
         <div class="hero-sub">Earn ₹<span class="cfg-reward">1</span> for every ad watched with unlimited daily cycles.</div>
         <button id="heroActionBtn" class="btn-lime" onclick="handlePrimaryEarn()">Watch Ad →</button>
-        <svg class="hero-art" viewBox="0 0 110 110" fill="none">
-          <rect x="20" y="18" width="76" height="58" rx="16" transform="rotate(-8 20 18)" fill="#247C4D" fill-opacity="0.7" stroke="#BCEF59" stroke-opacity="0.35" stroke-width="1.5"/>
-          <rect x="14" y="34" width="78" height="54" rx="16" fill="#0B3820" stroke="#BCEF59" stroke-opacity="0.55" stroke-width="1.6"/>
-          <circle cx="36" cy="61" r="14" fill="#BCEF59"/>
-          <path d="M32 56.5H40M32 60H39.5M35.5 56.5C37.3 56.5 38.2 57.4 38.2 58.6C38.2 59.9 37.1 60.8 35.3 60.8H32.5L38.3 66" stroke="#0C351F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="57" y="54" width="24" height="5" rx="2.5" fill="#BCEF59" fill-opacity="0.8"/>
-          <rect x="57" y="64" width="16" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.35"/>
-          <circle cx="88" cy="24" r="6" fill="#BCEF59" fill-opacity="0.9"/>
-        </svg>
+        <img src="/images/hero-wallet.png" alt="Wallet" class="hero-art-img" />
       </div>
 
       <div class="strip-card" onclick="switchTab('earn')">
         <div class="strip-left">
           <div class="strip-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#176A3D" stroke="#114A2C" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#176A3D" stroke="#0A4022" stroke-width="1.6" stroke-linejoin="round"/>
             </svg>
           </div>
           <div>
@@ -610,7 +612,7 @@
             <div class="strip-sub" id="homeCycleSub">Complete 1 quick task after every 5 ads</div>
           </div>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#114A2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A4022" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6"/>
         </svg>
       </div>
@@ -624,13 +626,7 @@
         <!-- Watch Ad Card -->
         <div class="action-card" onclick="handleWatchAd()">
           <div class="action-visual">
-            <svg width="100%" height="100%" viewBox="0 0 150 98" fill="none">
-              <rect x="20" y="16" width="110" height="66" rx="14" fill="#103F26" stroke="#BCEF59" stroke-opacity="0.35" stroke-width="1.5"/>
-              <circle cx="75" cy="49" r="19" fill="#BCEF59"/>
-              <path d="M71 41.5L84 49L71 56.5V41.5Z" fill="#0C351F"/>
-              <rect x="31" y="70" width="88" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.18"/>
-              <rect x="31" y="70" width="44" height="4" rx="2" fill="#BCEF59"/>
-            </svg>
+            <img src="/images/watch-ad.png" alt="Watch Reward Ad" />
           </div>
           <div class="action-foot">
             <div>
@@ -645,15 +641,8 @@
 
         <!-- Compulsory Task Card -->
         <div class="action-card" onclick="handleCompleteTask()">
-          <div class="action-visual lime-box">
-            <svg width="100%" height="100%" viewBox="0 0 150 98" fill="none">
-              <rect x="34" y="14" width="82" height="70" rx="14" fill="#114A2C" fill-opacity="0.92"/>
-              <rect x="46" y="28" width="40" height="5" rx="2.5" fill="#BCEF59" fill-opacity="0.85"/>
-              <rect x="46" y="40" width="56" height="4.5" rx="2.25" fill="#FFFFFF" fill-opacity="0.32"/>
-              <rect x="46" y="51" width="46" height="4.5" rx="2.25" fill="#FFFFFF" fill-opacity="0.32"/>
-              <circle cx="96" cy="64" r="16" fill="#BCEF59" stroke="#114A2C" stroke-width="3"/>
-              <path d="M90 64L94 68L102 60" stroke="#0C351F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+          <div class="action-visual">
+            <img src="/images/unlock-task.png" alt="Unlock Task" />
           </div>
           <div class="action-foot">
             <div>
@@ -671,8 +660,14 @@
     <!-- TAB 2: EARN -->
     <section id="tab-earn" class="tab-section">
       <div class="panel">
-        <h3>Watch Ads & Earn ₹<span class="cfg-reward">1</span></h3>
-        <p class="muted">Earn ₹<span class="cfg-reward">1</span> instantly after each completed ad with a <span class="cfg-cool">10</span>-second cooldown. Complete 1 quick task after every <span class="cfg-per-task">5</span> ads to continue watching unlimited ads.</p>
+        <div class="panel-head">
+          <img src="/images/watch-ad.png" alt="Watch Ads" class="panel-thumb" />
+          <div>
+            <h3 style="margin-bottom:2px;">Watch Ads & Earn ₹<span class="cfg-reward">1</span></h3>
+            <div class="muted" style="font-size:12px;"><span class="cfg-cool">10</span>s cooldown • Unlimited daily ads</div>
+          </div>
+        </div>
+        <p class="muted">Earn ₹<span class="cfg-reward">1</span> instantly after each completed ad. Complete 1 quick task after every <span class="cfg-per-task">5</span> ads to continue watching.</p>
         <div class="prog-track"><div id="earnProgFill" class="prog-fill" style="width:0%"></div></div>
         <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:14px;">
           <span id="earnProgText">0 / 5 Ads</span>
@@ -682,8 +677,14 @@
       </div>
 
       <div class="panel">
-        <h3>Compulsory Unlock Task</h3>
-        <p class="muted">This task unlocks automatically after every <span class="cfg-per-task">5</span> ads (₹0 reward). Complete it once to unlock your next batch of 5 ads.</p>
+        <div class="panel-head">
+          <img src="/images/unlock-task.png" alt="Unlock Task" class="panel-thumb" />
+          <div>
+            <h3 style="margin-bottom:2px;">Compulsory Unlock Task</h3>
+            <div class="muted" style="font-size:12px;">Unlocks every <span class="cfg-per-task">5</span> ads</div>
+          </div>
+        </div>
+        <p class="muted">Complete this quick task once after every <span class="cfg-per-task">5</span> ads (₹0 reward) to unlock your next batch of ads.</p>
         <button id="earnTaskBtn" class="btn-lime btn-full" style="margin-top:12px;" onclick="handleCompleteTask()" disabled>Task Locked (Watch 5 Ads)</button>
       </div>
     </section>
@@ -700,7 +701,7 @@
           </div>
           <div class="mini-stat">
             <div class="mini-stat-val" id="refActiveCount">0</div>
-            <div class="mini-stat-lbl">Active Friends</div>
+            <div class="mini-stat-lbl">Approved Friends</div>
           </div>
         </div>
         <button class="btn-lime btn-full" onclick="shareRefLink()">Share Invite Link →</button>
@@ -750,7 +751,7 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation (Clean Line Icons) -->
+  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
       <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
@@ -929,7 +930,7 @@
         if (data.force_join && !data.force_join.joined) {
           document.getElementById('forceJoinList').innerHTML = data.force_join.missing.map(ch => {
             const clean = ch.replace(/^@/, '');
-            return `<a href="https://t.me/${esc(clean)}" target="_blank" style="display:block;padding:11px;margin-bottom:8px;background:#F3F7EC;border-radius:12px;font-weight:800;color:#114A2C;text-decoration:none;">Join @${esc(clean)} →</a>`;
+            return `<a href="https://t.me/${esc(clean)}" target="_blank" style="display:block;padding:11px;margin-bottom:8px;background:#F3F7EC;border-radius:12px;font-weight:800;color:#0A4022;text-decoration:none;">Join @${esc(clean)} →</a>`;
           }).join('');
           document.getElementById('forceJoinPopup').classList.add('show');
         } else {
@@ -1003,7 +1004,6 @@
         ? 'Complete this task to unlock your next 5 ads'
         : `Complete 1 quick task after every ${c.ads_per_task} ads`;
 
-      // Referrals (Clean — no 3-referral withdrawal rule shown here)
       const r = state.referrals;
       document.getElementById('refTotalCount').textContent = r.total;
       document.getElementById('refActiveCount').textContent = r.verified;
@@ -1016,12 +1016,11 @@
             <div class="muted" style="font-size:11.5px;">Earned: ₹${Number(f.total_earned || 0).toFixed(0)}</div>
           </div>
           <span class="badge ${f.is_verified_ref ? 'b-paid' : 'b-pending'}">
-            ${f.is_verified_ref ? 'Active' : 'Joined'}
+            ${f.is_verified_ref ? 'Approved' : 'Pending'}
           </span>
         </div>
       `).join('') : '<div class="muted">You haven\'t invited any friends yet.</div>';
 
-      // Withdrawal History
       document.getElementById('withdrawHistory').innerHTML = state.withdrawals.length ? state.withdrawals.map(w => {
         let badgeHtml = `<span class="badge b-pending">Pending • Day ${w.day_number} of 7</span>`;
         if (w.status === 'paid') badgeHtml = `<span class="badge b-paid">Paid</span>`;
