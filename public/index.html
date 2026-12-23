@@ -13,14 +13,16 @@
     :root {
       --bg: #F3F7EC;
       --card-dark: #0A4022;
-      --card-dark-2: #125831;
+      --green-cta: #166B3A;
+      --green-muted: #7CA78B;
       --lime: #BCEF59;
       --lime-text: #0A311B;
       --sage-card: #E9F2DB;
       --sage-border: #D5E5BD;
-      --text-dark: #10321E;
-      --text-muted: #5A7162;
+      --text-dark: #102B1B;
+      --text-muted: #63786B;
       --white: #FFFFFF;
+      --red: #D63638;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -28,78 +30,39 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text-dark);
-      padding-bottom: 88px;
+      padding-bottom: 90px;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Bar */
+    /* Global Top Bar (Home / Earn / Refer) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 16px 18px 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar.hidden { display: none; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      object-fit: cover;
-      box-shadow: 0 4px 12px rgba(10, 64, 34, 0.25);
-      flex-shrink: 0;
-      display: block;
+      width: 40px; height: 40px; border-radius: 12px; object-fit: cover;
+      box-shadow: 0 4px 12px rgba(10, 64, 34, 0.25); flex-shrink: 0; display: block;
     }
-    .brand-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--card-dark);
-      letter-spacing: -0.4px;
-    }
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand-name { font-size: 20px; font-weight: 800; color: var(--card-dark); letter-spacing: -0.4px; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
     .bal-pill {
-      background: var(--white);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 14.5px;
-      color: var(--text-dark);
-      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
+      background: var(--white); padding: 8px 14px; border-radius: 999px;
+      font-weight: 800; font-size: 14.5px; color: var(--text-dark);
+      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06); display: flex; align-items: center; gap: 7px; cursor: pointer;
     }
     .bal-badge {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #146337;
-      color: var(--lime);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%; background: #146337; color: var(--lime);
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--white);
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06);
-      color: var(--card-dark);
-      cursor: pointer;
+      width: 38px; height: 38px; border-radius: 50%; background: var(--white); border: none;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.06); color: var(--card-dark); cursor: pointer;
     }
     .icon-btn:active { transform: scale(0.94); }
 
@@ -110,70 +73,26 @@
     /* Hero Card */
     .hero-card {
       background: linear-gradient(135deg, #0D4B26 0%, #053E1B 58%, #013614 100%);
-      border-radius: 26px;
-      padding: 24px 20px;
-      color: var(--white);
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 12px 26px rgba(5, 62, 27, 0.22);
-      margin-bottom: 16px;
+      border-radius: 26px; padding: 24px 20px; color: var(--white);
+      position: relative; overflow: hidden; box-shadow: 0 12px 26px rgba(5, 62, 27, 0.22); margin-bottom: 16px;
     }
     .hero-card::before {
-      content: '';
-      position: absolute;
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
+      content: ''; position: absolute; width: 220px; height: 220px; border-radius: 50%;
       background: radial-gradient(circle, rgba(188, 239, 89, 0.14) 0%, rgba(188, 239, 89, 0) 70%);
-      right: -35px;
-      bottom: -45px;
-      pointer-events: none;
+      right: -35px; bottom: -45px; pointer-events: none;
     }
-    .hero-title {
-      font-size: 27px;
-      font-weight: 800;
-      line-height: 1.14;
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-      position: relative;
-      z-index: 2;
-    }
-    .hero-sub {
-      font-size: 13.5px;
-      color: #CBE3D4;
-      max-width: 60%;
-      line-height: 1.45;
-      margin-bottom: 20px;
-      position: relative;
-      z-index: 2;
-    }
+    .hero-title { font-size: 27px; font-weight: 800; line-height: 1.14; letter-spacing: -0.5px; margin-bottom: 8px; position: relative; z-index: 2; }
+    .hero-sub { font-size: 13.5px; color: #CBE3D4; max-width: 60%; line-height: 1.45; margin-bottom: 20px; position: relative; z-index: 2; }
     .hero-art-img {
-      position: absolute;
-      right: 4px;
-      bottom: 8px;
-      width: 132px;
-      height: 132px;
-      object-fit: contain;
-      z-index: 1;
-      pointer-events: none;
+      position: absolute; right: 4px; bottom: 8px; width: 132px; height: 132px;
+      object-fit: contain; z-index: 1; pointer-events: none;
       -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 96%);
       mask-image: radial-gradient(circle, #000 54%, transparent 96%);
     }
     .btn-lime {
-      background: var(--lime);
-      color: var(--lime-text);
-      border: none;
-      border-radius: 999px;
-      padding: 13px 22px;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      z-index: 2;
+      background: var(--lime); color: var(--lime-text); border: none; border-radius: 999px;
+      padding: 13px 22px; font-family: inherit; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; position: relative; z-index: 2;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn-lime:active { transform: scale(0.97); }
@@ -182,284 +101,504 @@
 
     /* Progress Strip */
     .strip-card {
-      background: var(--sage-card);
-      border: 1.5px solid var(--sage-border);
-      border-radius: 20px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
-      cursor: pointer;
+      background: var(--sage-card); border: 1.5px solid var(--sage-border); border-radius: 20px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 22px; cursor: pointer;
     }
     .strip-left { display: flex; align-items: center; gap: 12px; }
     .strip-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 10px rgba(16, 50, 30, 0.07);
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 14px; background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(16, 50, 30, 0.07); flex-shrink: 0;
     }
     .strip-title { font-size: 15px; font-weight: 800; color: var(--text-dark); }
     .strip-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
     /* Section Header */
-    .sec-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .sec-title { font-size: 18.5px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.3px; }
-    .sec-link {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--card-dark);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .sec-link { font-size: 13px; font-weight: 700; color: var(--card-dark); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 
     /* 2-Column Action Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
     .action-card {
       background: linear-gradient(165deg, #0E4B27 0%, #073318 100%);
-      border-radius: 22px;
-      padding: 11px 11px 14px;
-      color: var(--white);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 214px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(7, 51, 24, 0.18);
-      transition: transform 0.12s ease;
+      border-radius: 22px; padding: 11px 11px 14px; color: var(--white);
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 214px;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(7, 51, 24, 0.18); transition: transform 0.12s ease;
     }
     .action-card:active { transform: scale(0.98); }
-    .action-visual {
-      width: 100%;
-      height: 114px;
-      border-radius: 15px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      background: #042E14;
-      position: relative;
-    }
-    .action-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .action-foot {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 0 3px;
-    }
+    .action-visual { width: 100%; height: 114px; border-radius: 15px; overflow: hidden; margin-bottom: 12px; background: #042E14; }
+    .action-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .action-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 0 3px; }
     .action-name { font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.2px; }
     .action-meta { font-size: 11.5px; color: var(--lime); font-weight: 700; margin-top: 4px; }
     .go-circle {
-      width: 34px;
-      height: 34px;
+      width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: var(--lime-text);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Generic Panels */
+    .panel {
+      background: var(--white); border-radius: 22px; padding: 18px;
+      box-shadow: 0 6px 18px rgba(16, 50, 30, 0.05); margin-bottom: 16px;
+    }
+    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.2px; }
+    .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .panel-thumb {
+      width: 54px; height: 54px; border-radius: 14px; object-fit: cover;
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(10, 64, 34, 0.14);
+    }
+    .muted { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
+    .prog-track { width: 100%; height: 10px; background: #E2EED1; border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #165D37, #9CE23E); border-radius: 999px; transition: width 0.3s ease; }
+
+    .input {
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1.5px solid #D5E4BF;
+      background: #FAFDF6; font-family: inherit; font-size: 14px; color: var(--text-dark);
+      margin-bottom: 12px; outline: none;
+    }
+    .input:focus { border-color: var(--green-cta); }
+
+    /* Referrals */
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mini-stat { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px 12px; }
+    .mini-stat-val { font-size: 19px; font-weight: 800; color: var(--lime); }
+    .mini-stat-lbl { font-size: 11.5px; color: #CBE3D4; margin-top: 2px; }
+    .ref-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEF4E4; font-size: 13.5px; }
+    .ref-row:last-child { border-bottom: none; }
+
+    /* =========================================
+       NEW WALLET & 2-STEP WITHDRAW UI (VIDEO)
+       ========================================= */
+    .wallet-view { display: none; }
+    .wallet-view.active { display: block; }
+
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 18px;
+    }
+    .w-header h1 {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+    }
+    .w-circle-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--lime);
-      color: var(--lime-text);
+      background: #E8F1DC;
+      border: 1px solid #DCE8CC;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .w-circle-btn:active { transform: scale(0.94); }
+
+    .w-step-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px 0 24px;
+    }
+    .w-step-header .w-circle-btn {
+      position: absolute;
+      left: 0;
+    }
+    .w-step-header h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.3px;
+    }
+
+    /* Balance Hero Center */
+    .w-balance-block {
+      text-align: center;
+      padding: 6px 0 24px;
+    }
+    .w-balance-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .w-balance-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .coin-lg {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #16733E, #0B4A26);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 14px rgba(15, 86, 46, 0.24);
+      flex-shrink: 0;
+    }
+    .coin-sm {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #16733E, #0B4A26);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .w-balance-num {
+      font-size: 40px;
+      font-weight: 800;
+      color: #0D4B28;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    /* 2 Side-by-side Action Pills */
+    .w-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .w-pill-white {
+      height: 52px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid #DFE9D2;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 50, 30, 0.04);
+    }
+    .w-pill-lime {
+      height: 52px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #BEF25C 0%, #A8E63C 100%);
+      border: none;
+      color: #0C361E;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(168, 230, 60, 0.35);
+    }
+    .w-pill-white:active, .w-pill-lime:active { transform: scale(0.97); }
+
+    /* 7 Days Earnings Card */
+    .w-earn-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #E3ECD6;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .w-earn-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .w-earn-lbl { font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .w-earn-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .w-earn-tag { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .w-earn-empty {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding: 14px 0 8px;
+      font-weight: 500;
+    }
+
+    /* Transactions Header + Filter Pills */
+    .tx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .tx-head h3 { font-size: 18.5px; font-weight: 800; color: var(--text-dark); }
+    .tx-see-all { font-size: 13px; font-weight: 700; color: var(--green-cta); cursor: pointer; }
+
+    .tx-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tx-chip {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid #E1EBD4;
+      background: #EDF3E4;
+      color: #496053;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tx-chip.active {
+      background: #0D4B28;
+      color: var(--white);
+      border-color: #0D4B28;
+    }
+
+    /* Transaction Card Row */
+    .tx-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #E6EEDB;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 11px;
+    }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .tx-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: #EAF4DF;
+      color: #146337;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-
-    /* Panels */
-    .panel {
-      background: var(--white);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 6px 18px rgba(16, 50, 30, 0.05);
-      margin-bottom: 16px;
+    .tx-ico.debit { background: #FFF4DC; color: #9A6400; }
+    .tx-ico.paid { background: #DFF6E6; color: #126B35; }
+    .tx-ico.rejected { background: #FDE5E5; color: #B42323; }
+    .tx-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .panel h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.2px; }
-    .panel-head {
+    .tx-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amt {
+      font-size: 14.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tx-amt.credit { color: #12703B; }
+    .tx-amt.debit { color: var(--text-dark); }
+    .tx-sub-meta {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .panel-thumb {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      object-fit: cover;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(10, 64, 34, 0.14);
-    }
-    .muted { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
-
-    .prog-track {
-      width: 100%;
-      height: 10px;
-      background: #E2EED1;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 12px 0 8px;
-    }
-    .prog-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #165D37, #9CE23E);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    /* Form Controls */
-    .method-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .method-btn {
-      padding: 11px 6px;
-      border-radius: 14px;
-      border: 1.5px solid #DCE8C9;
-      background: var(--bg);
-      color: var(--text-dark);
-      font-family: inherit;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #EEF4E4;
       font-size: 12px;
-      font-weight: 800;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    /* Step 1: Method Select Cards */
+    .method-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .method-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #E1EBD4;
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       cursor: pointer;
-      text-align: center;
-      line-height: 1.35;
+      transition: all 0.15s ease;
     }
-    .method-btn.active {
-      background: var(--card-dark);
-      color: var(--lime);
-      border-color: var(--card-dark);
+    .method-card.selected {
+      background: #EBF5DC;
+      border-color: var(--green-cta);
+      box-shadow: 0 4px 14px rgba(22, 107, 58, 0.10);
     }
-    .input {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 14px;
-      border: 1.5px solid #D5E4BF;
-      background: #FAFDF6;
-      font-family: inherit;
+    .method-left { display: flex; align-items: center; gap: 14px; }
+    .method-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--white);
+      border: 1px solid #E8EFE0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .method-name { font-size: 15.5px; font-weight: 700; color: var(--text-dark); }
+    .method-min { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .radio-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #C8D4C2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .method-card.selected .radio-dot {
+      background: var(--green-cta);
+      border-color: var(--green-cta);
+      color: var(--white);
+    }
+
+    /* Step 2: Withdraw Amount Box */
+    .field-lbl {
       font-size: 13.5px;
+      font-weight: 700;
       color: var(--text-dark);
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .amt-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #D3E1C0;
+      border-radius: 16px;
+      padding: 4px 14px;
+      height: 54px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+    .amt-box:focus-within { border-color: var(--green-cta); }
+    .amt-box.error { border-color: var(--red); }
+    .amt-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
       outline: none;
     }
-    .input:focus { border-color: var(--card-dark); }
-
-    /* Withdrawal History */
-    .w-item {
-      border: 1.5px solid #E5F0D4;
-      background: #FAFCF6;
-      border-radius: 16px;
-      padding: 13px;
-      margin-bottom: 10px;
-    }
-    .w-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      gap: 8px;
-    }
-    .w-amt { font-weight: 800; font-size: 15px; }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
+    .amt-box input::placeholder { color: #8A9A8F; font-weight: 600; }
+    .max-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 800;
-      white-space: nowrap;
+      color: var(--text-dark);
+      padding: 6px 4px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
     }
+    .err-msg {
+      font-size: 12.5px;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+    .usdt-hint {
+      font-size: 12.5px;
+      color: var(--green-cta);
+      font-weight: 700;
+      margin-top: -8px;
+      margin-bottom: 14px;
+    }
+
+    /* Continue CTA Pill (Video Style) */
+    .btn-continue {
+      width: 100%;
+      height: 54px;
+      border-radius: 999px;
+      border: none;
+      background: var(--green-cta);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-continue:active:not(:disabled) { transform: scale(0.98); }
+    .btn-continue:disabled {
+      background: var(--green-muted);
+      cursor: not-allowed;
+    }
+
+    /* Badges & Charity Box */
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .b-pending { background: #FFF3D1; color: #9A6400; }
     .b-paid { background: #DFF7E5; color: #126B35; }
     .b-rejected { background: #FDE2E2; color: #B42323; }
     .b-charity { background: #0A4022; color: #BCEF59; }
-
-    .charity-box {
-      margin-top: 10px;
-      background: #0A4022;
-      color: #FFFFFF;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 13px;
-      line-height: 1.48;
-    }
+    .charity-box { margin-top: 10px; background: #0A4022; color: #FFFFFF; border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.48; }
     .addr-box {
-      margin-top: 8px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px dashed #BCEF59;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      word-break: break-all;
-      color: #BCEF59;
+      margin-top: 8px; background: rgba(255,255,255,0.10); border: 1px dashed #BCEF59;
+      border-radius: 10px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; word-break: break-all; color: #BCEF59;
     }
     .copy-sm {
-      margin-top: 8px;
-      background: var(--lime);
-      color: var(--lime-text);
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      margin-top: 8px; background: var(--lime); color: var(--lime-text); border: none;
+      border-radius: 10px; padding: 7px 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* Referrals */
-    .stat-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .mini-stat {
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-    .mini-stat-val { font-size: 19px; font-weight: 800; color: var(--lime); }
-    .mini-stat-lbl { font-size: 11.5px; color: #CBE3D4; margin-top: 2px; }
-
-    .ref-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #EEF4E4;
-      font-size: 13.5px;
-    }
-    .ref-row:last-child { border-bottom: none; }
-
-    /* Bottom Navigation */
+    /* =========================================
+       BOTTOM NAVIGATION BAR (EXACT VIDEO STYLE)
+       ========================================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--white);
-      border-top: 1px solid #E4EED6;
+      background: #FFFFFF;
+      border-top: 1px solid #E5EED8;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 9px 6px 13px;
+      padding: 8px 6px 12px;
       z-index: 50;
     }
     .nav-btn {
@@ -468,97 +607,65 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 4px;
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 700;
-      color: #7D9084;
+      font-weight: 600;
+      color: #6B7B72;
       cursor: pointer;
       position: relative;
+      padding-top: 6px;
+    }
+    .nav-btn .nav-bar {
+      position: absolute;
+      top: 0;
+      width: 26px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: transparent;
+      transition: background 0.15s ease;
     }
     .nav-btn svg {
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 2;
+      stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .nav-btn.active { color: var(--card-dark); }
-    .nav-btn.active::before {
-      content: '';
-      position: absolute;
-      top: -9px;
-      width: 30px;
-      height: 3.5px;
-      border-radius: 999px;
-      background: var(--card-dark);
+    .nav-btn .ico-fill { fill: transparent; transition: fill 0.15s ease; }
+    .nav-btn.active {
+      color: #0D4B28;
+      font-weight: 800;
     }
+    .nav-btn.active .nav-bar { background: #0D4B28; }
+    .nav-btn.active .ico-fill { fill: rgba(188, 239, 89, 0.55); }
 
     /* Modal / Popup */
     .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 32, 19, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(10, 32, 19, 0.65); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 100;
     }
     .modal-bg.show { display: flex; }
-    .modal {
-      background: var(--white);
-      border-radius: 24px;
-      padding: 24px 20px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-    }
+    .modal { background: var(--white); border-radius: 24px; padding: 24px 20px; width: 100%; max-width: 360px; text-align: center; }
     .modal-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      background: #EAF3DC;
-      color: var(--card-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
+      width: 56px; height: 56px; border-radius: 18px; background: #EAF3DC; color: var(--card-dark);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
     }
     .modal h3 { font-size: 18.5px; font-weight: 800; margin-bottom: 8px; }
     .modal p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; }
     .btn-outline {
-      width: 100%;
-      padding: 11px;
-      border-radius: 999px;
-      border: 1.5px solid #D2E2BA;
-      background: transparent;
-      color: var(--text-dark);
-      font-family: inherit;
-      font-weight: 700;
-      margin-top: 8px;
-      cursor: pointer;
+      width: 100%; padding: 11px; border-radius: 999px; border: 1.5px solid #D2E2BA;
+      background: transparent; color: var(--text-dark); font-family: inherit; font-weight: 700; margin-top: 8px; cursor: pointer;
     }
 
     /* Toast */
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--card-dark);
-      color: var(--lime);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-      display: none;
-      z-index: 200;
-      max-width: 90%;
-      text-align: center;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--card-dark);
+      color: var(--lime); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2); display: none; z-index: 200; max-width: 90%; text-align: center;
     }
     .toast.show { display: block; }
   </style>
@@ -566,8 +673,8 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Top Bar -->
-  <header class="topbar">
+  <!-- Global Top Bar (Hidden on Wallet Tab to match video header) -->
+  <header id="mainTopbar" class="topbar">
     <div class="brand">
       <img src="/images/logo.png" alt="TapRupee" class="brand-logo-img" />
       <div class="brand-name">TapRupee</div>
@@ -583,8 +690,7 @@
       </div>
       <button class="icon-btn" onclick="syncApp()" aria-label="Refresh">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-          <polyline points="21 3 21 9 15 9"/>
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
         </svg>
       </button>
     </div>
@@ -623,11 +729,8 @@
       </div>
 
       <div class="grid-2">
-        <!-- Watch Ad Card -->
         <div class="action-card" onclick="handleWatchAd()">
-          <div class="action-visual">
-            <img src="/images/watch-ad.png" alt="Watch Reward Ad" />
-          </div>
+          <div class="action-visual"><img src="/images/watch-ad.png" alt="Watch Reward Ad" /></div>
           <div class="action-foot">
             <div>
               <div class="action-name">Watch<br>Reward Ad</div>
@@ -639,11 +742,8 @@
           </div>
         </div>
 
-        <!-- Compulsory Task Card -->
         <div class="action-card" onclick="handleCompleteTask()">
-          <div class="action-visual">
-            <img src="/images/unlock-task.png" alt="Unlock Task" />
-          </div>
+          <div class="action-visual"><img src="/images/unlock-task.png" alt="Unlock Task" /></div>
           <div class="action-foot">
             <div>
               <div class="action-name">Unlock<br>Task</div>
@@ -719,54 +819,220 @@
       </div>
     </section>
 
-    <!-- TAB 4: WALLET -->
+    <!-- TAB 4: WALLET (Video-Style Multi-Step) -->
     <section id="tab-wallet" class="tab-section">
-      <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div>
-            <div class="muted">Available Balance</div>
-            <div style="font-size:29px;font-weight:800;color:var(--card-dark);letter-spacing:-0.5px;">₹<span id="walletBalance">0.00</span></div>
-          </div>
-          <div style="text-align:right;">
-            <div class="muted">Total Earned</div>
-            <div style="font-size:17px;font-weight:800;color:var(--card-dark);">₹<span id="walletTotalEarned">0.00</span></div>
+
+      <!-- WALLET VIEW 1: MAIN WALLET -->
+      <div id="wallet-main" class="wallet-view active">
+        <div class="w-header">
+          <h1>Wallet</h1>
+          <button class="w-circle-btn" onclick="jumpToDebits()" aria-label="Withdrawal History">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="w-balance-block">
+          <div class="w-balance-lbl">RUPEES</div>
+          <div class="w-balance-row">
+            <span class="coin-lg">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <path d="M7 5H17M7 10H16.5M11 5C13.8 5 15 6.4 15 8.2C15 10.2 13.4 11.5 10.6 11.5H7.5L15.5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="w-balance-num" id="walletBalance">0</span>
           </div>
         </div>
 
-        <div class="method-tabs">
-          <button class="method-btn active" onclick="selectMethod('upi', this)">UPI<br>₹50</button>
-          <button class="method-btn" onclick="selectMethod('google_play', this)">Play Code<br>₹50</button>
-          <button class="method-btn" onclick="selectMethod('usdt_bep20', this)">USDT BEP20<br>$0.50</button>
+        <div class="w-action-row">
+          <button class="w-pill-white" onclick="switchTab('refer')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            <span>Invite</span>
+          </button>
+          <button class="w-pill-lime" onclick="openWalletView('method')">Withdraw</button>
         </div>
 
-        <input id="payoutInput" class="input" placeholder="Enter your UPI ID (e.g. name@upi)" />
-        <button id="withdrawBtn" class="btn-lime btn-full" onclick="submitWithdraw()">Withdraw Now →</button>
-        <p class="muted" style="margin-top:9px;text-align:center;">Payout processing time: within 7 days (usually Day 7).</p>
+        <div class="w-earn-card">
+          <div class="w-earn-top">
+            <div>
+              <div class="w-earn-lbl">Your Earnings (Last 7 Days)</div>
+              <div class="w-earn-val">
+                <span>+₹<span id="wallet7dAmount">0</span></span>
+                <span class="coin-sm">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 5H17M7 10H16.5M11 5C13.8 5 15 6.4 15 8.2C15 10.2 13.4 11.5 10.6 11.5H7.5L15.5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="w-earn-tag">IST Daily</div>
+          </div>
+          <div id="wallet7dSub" class="w-earn-empty">No earnings yet</div>
+        </div>
+
+        <div id="txSection">
+          <div class="tx-head">
+            <h3>Transactions</h3>
+            <span class="tx-see-all" onclick="setTxFilter('all')">See all</span>
+          </div>
+
+          <div class="tx-filters">
+            <button class="tx-chip active" data-filter="all" onclick="setTxFilter('all')">All</button>
+            <button class="tx-chip" data-filter="credits" onclick="setTxFilter('credits')">Credits</button>
+            <button class="tx-chip" data-filter="debits" onclick="setTxFilter('debits')">Debits</button>
+          </div>
+
+          <div id="txList"></div>
+        </div>
       </div>
 
-      <div class="panel">
-        <h3>Withdrawal History</h3>
-        <div id="withdrawHistory" class="muted">No withdrawals yet.</div>
+      <!-- WALLET VIEW 2: STEP 1 SELECT METHOD -->
+      <div id="wallet-step-method" class="wallet-view">
+        <div class="w-step-header">
+          <button class="w-circle-btn" onclick="openWalletView('main')" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>Withdraw</h2>
+        </div>
+
+        <div class="method-list">
+          <div class="method-card" data-method="upi" onclick="pickMethod('upi')">
+            <div class="method-left">
+              <div class="method-logo">
+                <svg width="32" height="18" viewBox="0 0 48 24" fill="none">
+                  <text x="2" y="17" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="14" fill="#1F2937">UPI</text>
+                  <polygon points="35,5 43,12 35,19" fill="#16A34A"/>
+                  <polygon points="31,5 39,12 31,19" fill="#F97316"/>
+                </svg>
+              </div>
+              <div>
+                <div class="method-name">UPI</div>
+                <div class="method-min">Minimum ₹<span class="cfg-min-upi">50</span></div>
+              </div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+
+          <div class="method-card" data-method="google_play" onclick="pickMethod('google_play')">
+            <div class="method-left">
+              <div class="method-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 3.6L14.2 12L4.5 20.4C4.2 20.1 4 19.6 4 19V5C4 4.4 4.2 3.9 4.5 3.6Z" fill="#0EA5E9"/>
+                  <path d="M17.6 10.1L14.2 12L4.5 3.6C5 3.2 5.7 3.2 6.4 3.6L17.6 10.1Z" fill="#22C55E"/>
+                  <path d="M17.6 13.9L6.4 20.4C5.7 20.8 5 20.8 4.5 20.4L14.2 12L17.6 13.9Z" fill="#EF4444"/>
+                  <path d="M20.2 12C20.2 12.6 19.9 13.2 19.3 13.5L17.6 13.9L14.2 12L17.6 10.1L19.3 10.5C19.9 10.8 20.2 11.4 20.2 12Z" fill="#F59E0B"/>
+                </svg>
+              </div>
+              <div>
+                <div class="method-name">Google Play Redeem Code</div>
+                <div class="method-min">Minimum ₹<span class="cfg-min-play">50</span></div>
+              </div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+
+          <div class="method-card" data-method="usdt_bep20" onclick="pickMethod('usdt_bep20')">
+            <div class="method-left">
+              <div class="method-logo">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                  <circle cx="16" cy="16" r="14" fill="#26A17B"/>
+                  <path d="M17.9 17.2V17.2C17.7 17.2 16.9 17.3 16 17.3C15.1 17.3 14.3 17.2 14.1 17.2V17.2C10.9 17.1 8.5 16.4 8.5 15.6C8.5 14.8 10.9 14.1 14.1 14V16.4C14.3 16.4 15.1 16.5 16 16.5C16.9 16.5 17.7 16.4 17.9 16.4V14C21.1 14.1 23.5 14.8 23.5 15.6C23.5 16.4 21.1 17.1 17.9 17.2ZM17.9 13.7V11.6H22.2V8.8H9.8V11.6H14.1V13.7C10.5 13.9 7.8 14.7 7.8 15.7C7.8 16.7 10.5 17.5 14.1 17.7V23.8H17.9V17.7C21.5 17.5 24.2 16.7 24.2 15.7C24.2 14.7 21.5 13.9 17.9 13.7Z" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div>
+                <div class="method-name">USDT (BEP-20)</div>
+                <div class="method-min">Minimum $<span class="cfg-min-usdt-usd">0.50</span> (₹<span class="cfg-min-usdt">50</span>)</div>
+              </div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+        </div>
+
+        <button id="btnStep1Continue" class="btn-continue" disabled onclick="openWalletView('amount')">Continue</button>
       </div>
+
+      <!-- WALLET VIEW 3: STEP 2 WITHDRAW AMOUNT -->
+      <div id="wallet-step-amount" class="wallet-view">
+        <div class="w-step-header">
+          <button class="w-circle-btn" onclick="openWalletView('method')" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <h2>Withdraw Amount</h2>
+        </div>
+
+        <div class="w-balance-block" style="padding:2px 0 26px;">
+          <div class="w-balance-row">
+            <span class="coin-lg">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <path d="M7 5H17M7 10H16.5M11 5C13.8 5 15 6.4 15 8.2C15 10.2 13.4 11.5 10.6 11.5H7.5L15.5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="w-balance-num" id="step2Balance">0</span>
+          </div>
+        </div>
+
+        <label class="field-lbl" for="withdrawAmountInput">Rupees to Withdraw</label>
+        <div id="amtBox" class="amt-box">
+          <input id="withdrawAmountInput" type="number" inputmode="decimal" placeholder="Min 50" oninput="validateStep2()" />
+          <button type="button" class="max-btn" onclick="fillMaxAmount()">MAX</button>
+        </div>
+        <div id="amountError" class="err-msg"></div>
+        <div id="usdtHint" class="usdt-hint" style="display:none;"></div>
+
+        <label class="field-lbl" id="payoutLabel" for="payoutInput">UPI ID</label>
+        <input id="payoutInput" class="input" style="height:52px;background:rgba(255,255,255,0.9);border-radius:16px;" placeholder="Enter your UPI ID (e.g. name@upi)" oninput="validateStep2()" />
+
+        <button id="btnStep2Continue" class="btn-continue" disabled onclick="submitWithdraw()">Continue</button>
+        <p class="muted" style="text-align:center;margin-top:12px;">Payout processing time: within 7 days (usually Day 7).</p>
+      </div>
+
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
+  <!-- Bottom Navigation (Video Style) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
+      <span class="nav-bar"></span>
+      <svg viewBox="0 0 24 24">
+        <path class="ico-fill" d="M5 10.2L12 4l7 6.2V19.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V10.2z"/>
+        <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19.5a1 1 0 0 0 1 1h4v-5.5h4v5.5h4a1 1 0 0 0 1-1V9.5"/>
+      </svg>
       <span>Home</span>
     </button>
     <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')">
-      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-bar"></span>
+      <svg viewBox="0 0 24 24">
+        <rect class="ico-fill" x="3" y="5" width="18" height="14" rx="3"/>
+        <rect x="3" y="5" width="18" height="14" rx="3"/>
+        <polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/>
+      </svg>
       <span>Earn</span>
     </button>
     <button class="nav-btn" data-tab="refer" onclick="switchTab('refer')">
-      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nav-bar"></span>
+      <svg viewBox="0 0 24 24">
+        <circle class="ico-fill" cx="9" cy="7.5" r="3.5"/>
+        <path d="M16 20v-1.8a3.8 3.8 0 0 0-3.8-3.8H6.3A3.8 3.8 0 0 0 2.5 18.2V20"/>
+        <circle cx="9" cy="7.5" r="3.5"/>
+        <path d="M21.5 20v-1.8a3.8 3.8 0 0 0-2.8-3.65"/>
+        <path d="M15.8 4.2a3.5 3.5 0 0 1 0 6.6"/>
+      </svg>
       <span>Refer</span>
     </button>
     <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')">
-      <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M16 13h5.5"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V6"/></svg>
+      <span class="nav-bar"></span>
+      <svg viewBox="0 0 24 24">
+        <rect class="ico-fill" x="3" y="6.5" width="18" height="13.5" rx="3"/>
+        <rect x="3" y="6.5" width="18" height="13.5" rx="3"/>
+        <path d="M16 13.2h5"/><path d="M6.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h8.5A1.5 1.5 0 0 1 18 5v1.5"/>
+      </svg>
       <span>Wallet</span>
     </button>
   </nav>
@@ -776,8 +1042,7 @@
     <div class="modal">
       <div class="modal-icon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="11" width="16" height="10" rx="2.5"/>
-          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          <rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
         </svg>
       </div>
       <h3>3 Verified Referrals Required</h3>
@@ -813,7 +1078,8 @@
       referrals: { total: 0, verified: 0, required: 3, verify_threshold: 50, list: [] },
       withdrawals: [],
       waitSeconds: 0,
-      selectedMethod: 'upi',
+      selectedMethod: null,
+      txFilter: 'all',
       sdkLoaded: false
     };
     let cooldownInterval = null;
@@ -821,7 +1087,19 @@
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
-
+    function fmtNum(n) {
+      const num = Number(n || 0);
+      return Number.isInteger(num) ? String(num) : num.toFixed(2);
+    }
+    function formatIST(iso) {
+      try {
+        const d = new Date(iso);
+        const day = d.toLocaleString('en-IN', { day: 'numeric', timeZone: 'Asia/Kolkata' });
+        const mon = d.toLocaleString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' });
+        const time = d.toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toLowerCase();
+        return `${day} ${mon}, ${time} IST`;
+      } catch { return ''; }
+    }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -829,14 +1107,219 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
     }
-
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
     function switchTab(name) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.getElementById('mainTopbar').classList.toggle('hidden', name === 'wallet');
+      if (name === 'wallet') openWalletView('main');
       if (name === 'refer') updateRefLink();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openWalletView(view) {
+      document.querySelectorAll('.wallet-view').forEach(v => v.classList.remove('active'));
+      if (view === 'main') {
+        document.getElementById('wallet-main').classList.add('active');
+      } else if (view === 'method') {
+        document.getElementById('wallet-step-method').classList.add('active');
+      } else if (view === 'amount') {
+        if (!state.selectedMethod) return;
+        setupStep2Fields();
+        document.getElementById('wallet-step-amount').classList.add('active');
+        validateStep2();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function pickMethod(method) {
+      state.selectedMethod = method;
+      document.querySelectorAll('.method-card').forEach(c => {
+        const active = c.dataset.method === method;
+        c.classList.toggle('selected', active);
+        const dot = c.querySelector('.radio-dot');
+        dot.innerHTML = active
+          ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '';
+      });
+      document.getElementById('btnStep1Continue').disabled = false;
+    }
+
+    function getMinForMethod(method) {
+      const c = state.config || {};
+      if (method === 'upi') return Number(c.min_withdraw_upi || 50);
+      if (method === 'google_play') return Number(c.min_withdraw_play || 50);
+      return Number(c.min_withdraw_usdt_inr || 50);
+    }
+
+    function setupStep2Fields() {
+      const m = state.selectedMethod;
+      const minInr = getMinForMethod(m);
+      const amtInput = document.getElementById('withdrawAmountInput');
+      const pLbl = document.getElementById('payoutLabel');
+      const pInp = document.getElementById('payoutInput');
+
+      amtInput.placeholder = `Min ${minInr}`;
+      document.getElementById('step2Balance').textContent = fmtNum(state.user?.balance || 0);
+
+      if (m === 'upi') {
+        pLbl.textContent = 'UPI ID';
+        pInp.placeholder = 'Enter your UPI ID (e.g. name@upi)';
+      } else if (m === 'google_play') {
+        pLbl.textContent = 'Delivery Email or Telegram @username';
+        pInp.placeholder = 'Enter email or @username for redeem code';
+      } else {
+        pLbl.textContent = 'USDT (BEP-20) Wallet Address';
+        pInp.placeholder = 'Enter your BSC BEP-20 address (0x...)';
+      }
+    }
+
+    function fillMaxAmount() {
+      const bal = Math.floor(Number(state.user?.balance || 0));
+      document.getElementById('withdrawAmountInput').value = bal > 0 ? bal : '';
+      validateStep2();
+    }
+
+    function validateStep2() {
+      const bal = Number(state.user?.balance || 0);
+      const minInr = getMinForMethod(state.selectedMethod);
+      const raw = document.getElementById('withdrawAmountInput').value.trim();
+      const val = Number(raw);
+      const detail = document.getElementById('payoutInput').value.trim();
+
+      const amtBox = document.getElementById('amtBox');
+      const errEl = document.getElementById('amountError');
+      const usdtEl = document.getElementById('usdtHint');
+      const btn = document.getElementById('btnStep2Continue');
+
+      let err = '';
+      if (bal < minInr) {
+        err = `Minimum withdrawal is ₹${minInr}`;
+      } else if (raw !== '' && (isNaN(val) || val < minInr)) {
+        err = `Minimum withdrawal is ₹${minInr}`;
+      } else if (raw !== '' && val > bal) {
+        err = `Insufficient balance (Available: ₹${fmtNum(bal)})`;
+      }
+
+      amtBox.classList.toggle('error', Boolean(err));
+      errEl.textContent = err;
+
+      if (state.selectedMethod === 'usdt_bep20' && raw !== '' && !isNaN(val) && val >= minInr) {
+        const baseUsd = Number(state.config?.usdt_display_amount || 0.50);
+        const usd = ((val / minInr) * baseUsd).toFixed(2);
+        usdtEl.textContent = `You will receive ≈ $${usd} USDT (BEP-20)`;
+        usdtEl.style.display = 'block';
+      } else {
+        usdtEl.style.display = 'none';
+      }
+
+      const validAmount = raw !== '' && !isNaN(val) && val >= minInr && val <= bal;
+      btn.disabled = !(validAmount && detail.length >= 4);
+    }
+
+    function setTxFilter(filter) {
+      state.txFilter = filter;
+      document.querySelectorAll('.tx-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      renderTransactions();
+    }
+
+    function jumpToDebits() {
+      setTxFilter('debits');
+      document.getElementById('txSection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('txList');
+      const u = state.user;
+      if (!u) return;
+
+      const items = [];
+
+      // Credits entry (Ad Rewards summary)
+      if (Number(u.total_earned || 0) > 0) {
+        items.push({
+          type: 'credit',
+          sortTime: u.last_ad_at ? new Date(u.last_ad_at).getTime() : Date.now(),
+          html: `
+            <div class="tx-card">
+              <div class="tx-row">
+                <div class="tx-left">
+                  <div class="tx-ico">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5v14"/><path d="M5 12h14"/>
+                    </svg>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="tx-title">Ad Watch Rewards (${u.total_ads_watched || 0} ads)</div>
+                    <div class="tx-date">${u.last_ad_at ? formatIST(u.last_ad_at) : 'Wallet Credit'}</div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amt credit">+₹${fmtNum(u.total_earned)}</div>
+                </div>
+              </div>
+            </div>
+          `
+        });
+      }
+
+      // Debits entries (Withdrawals + 8th-day charity)
+      (state.withdrawals || []).forEach(w => {
+        const methodLabel = w.method === 'upi' ? 'UPI Withdrawal' : w.method === 'google_play' ? 'Google Play Code' : 'USDT BEP-20';
+        let badgeHtml = `<span class="badge b-pending">Pending • Day ${w.day_number} of 7</span>`;
+        let icoClass = 'debit';
+        if (w.status === 'paid') { badgeHtml = `<span class="badge b-paid">Paid</span>`; icoClass = 'paid'; }
+        else if (w.status === 'rejected') { badgeHtml = `<span class="badge b-rejected">Rejected</span>`; icoClass = 'rejected'; }
+        else if (w.show_charity) { badgeHtml = `<span class="badge b-charity">Charity Notice</span>`; icoClass = 'debit'; }
+
+        const charityHtml = w.show_charity ? `
+          <div class="charity-box">
+            <div>${esc(w.charity_message)}</div>
+            <div class="addr-box">${esc(w.charity_bep20_address)}</div>
+            <button class="copy-sm" onclick="copyText('${esc(w.charity_bep20_address)}', 'USDT BEP-20 address copied!')">Copy USDT BEP-20 Address</button>
+          </div>
+        ` : (w.admin_note ? `<div class="muted" style="margin-top:8px;font-size:12px;">Note: ${esc(w.admin_note)}</div>` : '');
+
+        items.push({
+          type: 'debit',
+          sortTime: new Date(w.created_at).getTime(),
+          html: `
+            <div class="tx-card">
+              <div class="tx-row">
+                <div class="tx-left">
+                  <div class="tx-ico ${icoClass}">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                    </svg>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="tx-title">${esc(methodLabel)}</div>
+                    <div class="tx-date">${formatIST(w.created_at)}</div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amt debit">-${esc(w.display_amount)}</div>
+                </div>
+              </div>
+              <div class="tx-sub-meta">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.payout_detail)}</span>
+                ${badgeHtml}
+              </div>
+              ${charityHtml}
+            </div>
+          `
+        });
+      });
+
+      const filtered = items
+        .filter(it => state.txFilter === 'all' || (state.txFilter === 'credits' && it.type === 'credit') || (state.txFilter === 'debits' && it.type === 'debit'))
+        .sort((a, b) => b.sortTime - a.sortTime);
+
+      container.innerHTML = filtered.length
+        ? filtered.map(i => i.html).join('')
+        : `<div class="tx-card" style="text-align:center;color:var(--text-muted);font-size:13px;padding:22px;">No transactions yet.</div>`;
     }
 
     function getRefUrl() {
@@ -844,38 +1327,21 @@
       const botUser = (state.config?.bot_username || DEFAULT_BOT_USERNAME).replace(/^@/, '');
       return uid ? `https://t.me/${botUser}?start=ref_${uid}` : `https://t.me/${botUser}`;
     }
-
-    function updateRefLink() {
-      document.getElementById('refLinkInput').value = getRefUrl();
-    }
+    function updateRefLink() { document.getElementById('refLinkInput').value = getRefUrl(); }
 
     function copyText(text, okMsg = 'Copied!') {
       if (!text) return;
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
-      } else {
-        fallbackCopy(text, okMsg);
-      }
+      } else fallbackCopy(text, okMsg);
     }
-
     function fallbackCopy(text, okMsg) {
       const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(okMsg);
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); ta.remove(); showToast(okMsg);
     }
-
-    function copyRefLink() {
-      updateRefLink();
-      copyText(getRefUrl(), 'Referral link copied!');
-    }
-
+    function copyRefLink() { updateRefLink(); copyText(getRefUrl(), 'Referral link copied!'); }
     function shareRefLink() {
       updateRefLink();
       const url = getRefUrl();
@@ -888,10 +1354,7 @@
     async function api(path, body = {}) {
       const res = await fetch(path, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-telegram-init-data': tg?.initData || ''
-        },
+        headers: { 'Content-Type': 'application/json', 'x-telegram-init-data': tg?.initData || '' },
         body: JSON.stringify(body)
       });
       const data = await res.json();
@@ -915,10 +1378,7 @@
         const startParam = tg?.initDataUnsafe?.start_param || '';
         const data = await api('/api/user/sync', { startParam });
 
-        if (data.maintenance) {
-          showToast('TapRupee is under maintenance. Please check back soon.');
-          return;
-        }
+        if (data.maintenance) { showToast('TapRupee is under maintenance. Please check back soon.'); return; }
         state.user = data.user;
         state.config = data.config;
         state.referrals = data.referrals;
@@ -983,23 +1443,28 @@
       const u = state.user, c = state.config;
       if (!u || !c) return;
 
-      const bal = Number(u.balance || 0).toFixed(2);
-      const earned = Number(u.total_earned || 0).toFixed(2);
-      document.getElementById('topBalance').textContent = bal;
-      document.getElementById('walletBalance').textContent = bal;
-      document.getElementById('walletTotalEarned').textContent = earned;
+      document.getElementById('topBalance').textContent = Number(u.balance || 0).toFixed(2);
+      document.getElementById('walletBalance').textContent = fmtNum(u.balance || 0);
+      document.getElementById('step2Balance').textContent = fmtNum(u.balance || 0);
+      document.getElementById('wallet7dAmount').textContent = fmtNum(u.total_earned || 0);
+      document.getElementById('wallet7dSub').textContent = Number(u.total_earned || 0) > 0
+        ? `${u.total_ads_watched || 0} ads completed • ${u.total_tasks_done || 0} tasks unlocked`
+        : 'No earnings yet';
 
       document.querySelectorAll('.cfg-reward').forEach(el => el.textContent = c.ad_reward);
       document.querySelectorAll('.cfg-cool').forEach(el => el.textContent = c.ad_cooldown_sec);
       document.querySelectorAll('.cfg-per-task').forEach(el => el.textContent = c.ads_per_task);
+      document.querySelectorAll('.cfg-min-upi').forEach(el => el.textContent = c.min_withdraw_upi);
+      document.querySelectorAll('.cfg-min-play').forEach(el => el.textContent = c.min_withdraw_play);
+      document.querySelectorAll('.cfg-min-usdt').forEach(el => el.textContent = c.min_withdraw_usdt_inr);
+      document.querySelectorAll('.cfg-min-usdt-usd').forEach(el => el.textContent = c.usdt_display_amount);
 
       const pct = Math.min(100, (u.ads_since_task / c.ads_per_task) * 100);
       document.getElementById('earnProgFill').style.width = pct + '%';
       document.getElementById('earnProgText').textContent = `${u.ads_since_task} / ${c.ads_per_task} Ads`;
       document.getElementById('earnTotalAds').textContent = `Total Ads: ${u.total_ads_watched}`;
       document.getElementById('homeCycleTitle').textContent = u.task_required
-        ? 'Unlock Task Ready'
-        : `${u.ads_since_task} / ${c.ads_per_task} Ads Watched`;
+        ? 'Unlock Task Ready' : `${u.ads_since_task} / ${c.ads_per_task} Ads Watched`;
       document.getElementById('homeCycleSub').textContent = u.task_required
         ? 'Complete this task to unlock your next 5 ads'
         : `Complete 1 quick task after every ${c.ads_per_task} ads`;
@@ -1021,32 +1486,7 @@
         </div>
       `).join('') : '<div class="muted">You haven\'t invited any friends yet.</div>';
 
-      document.getElementById('withdrawHistory').innerHTML = state.withdrawals.length ? state.withdrawals.map(w => {
-        let badgeHtml = `<span class="badge b-pending">Pending • Day ${w.day_number} of 7</span>`;
-        if (w.status === 'paid') badgeHtml = `<span class="badge b-paid">Paid</span>`;
-        else if (w.status === 'rejected') badgeHtml = `<span class="badge b-rejected">Rejected</span>`;
-        else if (w.show_charity) badgeHtml = `<span class="badge b-charity">Charity Notice</span>`;
-
-        const charityHtml = w.show_charity ? `
-          <div class="charity-box">
-            <div>${esc(w.charity_message)}</div>
-            <div class="addr-box">${esc(w.charity_bep20_address)}</div>
-            <button class="copy-sm" onclick="copyText('${esc(w.charity_bep20_address)}', 'USDT BEP-20 address copied!')">Copy USDT BEP-20 Address</button>
-          </div>
-        ` : (w.admin_note ? `<div class="muted" style="margin-top:6px;">Note: ${esc(w.admin_note)}</div>` : '');
-
-        return `
-          <div class="w-item">
-            <div class="w-top">
-              <div class="w-amt">${esc(w.display_amount)}</div>
-              ${badgeHtml}
-            </div>
-            <div class="muted" style="font-size:12px;">${esc(w.method.toUpperCase())} • ${esc(w.payout_detail)}</div>
-            ${charityHtml}
-          </div>
-        `;
-      }).join('') : '<div class="muted">No withdrawals yet.</div>';
-
+      renderTransactions();
       updateButtons();
     }
 
@@ -1120,25 +1560,18 @@
       }
     }
 
-    function selectMethod(method, btn) {
-      state.selectedMethod = method;
-      document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const input = document.getElementById('payoutInput');
-      if (method === 'upi') input.placeholder = 'Enter your UPI ID (e.g. name@upi)';
-      else if (method === 'google_play') input.placeholder = 'Enter your email or @username for redeem code';
-      else input.placeholder = 'Enter your USDT BEP-20 wallet address (0x...)';
-    }
-
     async function submitWithdraw() {
+      const amount = Number(document.getElementById('withdrawAmountInput').value.trim());
       const detail = document.getElementById('payoutInput').value.trim();
-      if (!detail) { showToast('Please enter your payout details.'); return; }
+      if (!state.selectedMethod || !amount || !detail) return;
 
-      const btn = document.getElementById('withdrawBtn');
+      const btn = document.getElementById('btnStep2Continue');
       btn.disabled = true;
+      btn.textContent = 'Processing...';
       try {
         const res = await api('/api/user/withdraw', {
           method: state.selectedMethod,
+          amount,
           payout_detail: detail
         });
 
@@ -1147,14 +1580,18 @@
             `You currently have ${res.verified_refs} of ${res.required_refs} verified referrals. Invite at least ${res.required_refs} friends who each earn ₹50 to unlock your withdrawal.`;
           document.getElementById('refPopup').classList.add('show');
         } else if (res.ok) {
+          document.getElementById('withdrawAmountInput').value = '';
           document.getElementById('payoutInput').value = '';
           showToast(res.message || 'Withdrawal request submitted!');
           await syncApp();
+          openWalletView('main');
+          setTxFilter('debits');
         }
       } catch (err) {
         showToast(err.message);
       } finally {
-        btn.disabled = false;
+        btn.textContent = 'Continue';
+        validateStep2();
       }
     }
 

@@ -388,7 +388,7 @@ app.post('/api/user/complete-task', requireUser, async (req, res) => {
 app.post('/api/user/withdraw', requireUser, async (req, res) => {
   try {
     const tgId = req.tgUser.id;
-    const { method, payout_detail } = req.body || {};
+    const { method, payout_detail, amount } = req.body || {};
     const settings = await getSettings();
 
     if (!['upi', 'google_play', 'usdt_bep20'].includes(method)) {
@@ -402,20 +402,26 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
     if (!user || user.is_banned) return res.status(403).json({ error: 'Account restricted' });
 
     let minInr = 50;
-    let displayAmount = '₹50';
-    if (method === 'upi') {
-      minInr = parseFloat(settings.min_withdraw_upi || '50');
-      displayAmount = `₹${minInr}`;
-    } else if (method === 'google_play') {
-      minInr = parseFloat(settings.min_withdraw_play || '50');
-      displayAmount = `₹${minInr} Redeem Code`;
-    } else if (method === 'usdt_bep20') {
-      minInr = parseFloat(settings.min_withdraw_usdt_inr || '50');
-      displayAmount = `$${settings.usdt_display_amount || '0.50'} USDT (BEP-20)`;
+    if (method === "upi") minInr = parseFloat(settings.min_withdraw_upi || "50");
+    else if (method === "google_play") minInr = parseFloat(settings.min_withdraw_play || "50");
+    else if (method === "usdt_bep20") minInr = parseFloat(settings.min_withdraw_usdt_inr || "50");
+
+    const reqAmount = amount !== undefined && amount !== "" ? Number(amount) : minInr;
+    if (isNaN(reqAmount) || reqAmount < minInr) {
+      return res.status(400).json({ error: `Minimum withdrawal is ₹${minInr}.` });
+    }
+    if (Number(user.balance) < reqAmount) {
+      return res.status(400).json({ error: "Insufficient balance." });
     }
 
-    if (Number(user.balance) < minInr) {
-      return res.status(400).json({ error: `Minimum ₹${minInr} balance required.` });
+    let displayAmount = `₹${reqAmount}`;
+    if (method === "google_play") {
+      displayAmount = `₹${reqAmount} Redeem Code`;
+    } else if (method === "usdt_bep20") {
+      const baseUsdt = parseFloat(settings.usdt_display_amount || "0.50");
+      const usdtVal = ((reqAmount / minInr) * baseUsdt).toFixed(2);
+      displayAmount = `${usdtVal} USDT (BEP-20)`;
+    } balance required.` });
     }
 
     const requiredRefs = parseInt(settings.min_verified_refs || '3', 10);
@@ -436,7 +442,7 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
 
     const { error: balErr } = await supabase
       .from('users')
-      .update({ balance: Number(user.balance) - minInr })
+      .update({ balance: Number(user.balance) - reqAmount })
       .eq('telegram_id', tgId);
     if (balErr) throw balErr;
 
@@ -446,7 +452,7 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
         telegram_id: tgId,
         method,
         payout_detail: String(payout_detail).trim(),
-        amount_inr: minInr,
+        amount_inr: reqAmount,
         display_amount: displayAmount,
         status: 'pending'
       })
