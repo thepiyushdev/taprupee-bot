@@ -17,7 +17,7 @@ async function getBotUsername() {
   if (cachedBotUsername) return cachedBotUsername;
   const me = await tgApi("getMe", {}).catch(() => null);
   if (me?.ok && me?.result?.username) cachedBotUsername = me.result.username;
-  return cachedBotUsername || "TapRupeeBot";
+  return cachedBotUsername || "TapRupeeBot_bot";
 }
 
 async function tgApi(method, payload) {
