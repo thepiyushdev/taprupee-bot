@@ -470,8 +470,29 @@
             <div class="muted" style="font-size:12px;">Unlocks every <span class="cfg-per-task">5</span> ads</div>
           </div>
         </div>
-        <p class="muted">Complete this quick task once after every <span class="cfg-per-task">5</span> ads (₹0 reward) to unlock your next batch of ads.</p>
+        <p class="muted">Complete this quick task once after every <span class="cfg-per-task">5</span> ads (₹0 reward). Stay on the opened page for at least 30 seconds — returning early will cancel the task.</p>
         <button id="earnTaskBtn" class="btn-lime btn-full" style="margin-top:12px;" onclick="handleCompleteTask()" disabled>Task Locked (Watch 5 Ads)</button>
+      </div>
+      <div id="groupTaskPanel" class="panel">
+        <div class="panel-head" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:48px;height:48px;border-radius:14px;background:#EAF3DC;color:#0A4022;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 style="margin-bottom:2px;">Official Group Task</h3>
+              <div class="muted" style="font-size:12px;">@TapRupees • Mandatory for withdrawal</div>
+            </div>
+          </div>
+          <span id="groupTaskBadge" class="badge b-pending">Required</span>
+        </div>
+        <p id="groupTaskDesc" class="muted">You must join and stay in our official Telegram group (@TapRupees) to withdraw. If you leave the group, you will need to rejoin before withdrawing.</p>
+        <div id="groupTaskActions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button class="btn-lime btn-full" style="padding:12px 10px;font-size:13.5px;" onclick="openGroupLink()">Join Group →</button>
+          <button class="btn-outline" style="margin-top:0;padding:12px 10px;font-size:13.5px;" onclick="verifyGroupMembership()">Verify</button>
+        </div>
       </div>
     </section>
 
@@ -734,6 +755,23 @@
     </div>
   </div>
 
+  
+  <!-- Mandatory Group Join Popup (On Withdraw) -->
+  <div id="groupPopup" class="modal-bg">
+    <div class="modal">
+      <div class="modal-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </div>
+      <h3>Join Official Group Required</h3>
+      <p id="groupPopupText">You must join and stay in our official Telegram group (@TapRupees) to complete your withdrawal. If you left the group, please rejoin and verify below.</p>
+      <button class="btn-lime btn-full" onclick="openGroupLink()">Join @TapRupees →</button>
+      <button class="btn-outline" onclick="verifyGroupMembership()">I Joined — Verify</button>
+      <button class="btn-outline" style="border:none;color:var(--text-muted);" onclick="closeModal('groupPopup')">Close</button>
+    </div>
+  </div>
+
   <!-- Force Join Popup -->
   <div id="forceJoinPopup" class="modal-bg">
     <div class="modal">
@@ -776,12 +814,14 @@
       },
       referrals: { total: 0, verified: 0, required: 3, verify_threshold: 30, list: [] },
       withdrawals: [],
+      groupStatus: { joined: false, username: '@TapRupees', url: 'https://t.me/TapRupees' },
       waitSeconds: 0,
       selectedMethod: null,
       txFilter: 'all',
       adBusy: false,
       taskInProgress: false,
-      taskLinkOpened: false
+      taskStartTime: 0,
+      taskLeftApp: false
     };
     let cooldownInterval = null;
 
@@ -946,6 +986,44 @@
       if (sec) sec.scrollIntoView({ behavior: 'smooth' });
     }
 
+    
+    function openGroupLink() {
+      const url = (state.groupStatus && state.groupStatus.url) || 'https://t.me/TapRupees';
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
+    }
+
+    async function verifyGroupMembership() {
+      showToast('Checking group membership...');
+      const ok = await syncApp(false);
+      if (!ok) return;
+      if (state.groupStatus && state.groupStatus.joined) {
+        closeModal('groupPopup');
+        showToast('Group membership verified! Withdrawals unlocked.');
+      } else {
+        showToast('Not joined yet! Please join @TapRupees first.');
+      }
+    }
+
+    function renderGroupTask() {
+      const g = state.groupStatus || { joined: false, username: '@TapRupees', url: 'https://t.me/TapRupees' };
+      const badge = document.getElementById('groupTaskBadge');
+      const actions = document.getElementById('groupTaskActions');
+      if (!badge || !actions) return;
+
+      if (g.joined) {
+        badge.className = 'badge b-paid';
+        badge.textContent = 'Joined ✓';
+        actions.style.gridTemplateColumns = '1fr';
+        actions.innerHTML = '<button class="btn-outline" style="margin-top:0;" onclick="openGroupLink()">Open Official Group (' + esc(g.username) + ')</button>';
+      } else {
+        badge.className = 'badge b-rejected';
+        badge.textContent = 'Not Joined';
+        actions.style.gridTemplateColumns = '1fr 1fr';
+        actions.innerHTML = '<button class="btn-lime btn-full" style="padding:12px 10px;font-size:13.5px;" onclick="openGroupLink()">Join Group →</button><button class="btn-outline" style="margin-top:0;padding:12px 10px;font-size:13.5px;" onclick="verifyGroupMembership()">Verify</button>';
+      }
+    }
+
     function renderTransactions() {
       const container = document.getElementById('txList');
       const u = state.user;
@@ -1081,6 +1159,7 @@
         state.config = data.config;
         state.referrals = data.referrals;
         state.withdrawals = data.withdrawals || [];
+        if (data.group_status) state.groupStatus = data.group_status;
         state.waitSeconds = data.wait_seconds || 0;
 
         ensureMonetagSdk(data.config.monetag_sdk_url, data.config.monetag_zone_id);
@@ -1130,9 +1209,9 @@
       if (state.taskInProgress) return;
 
       if (u.task_required) {
-        heroBtn.disabled = false; heroBtn.textContent = 'Complete Task →';
+        heroBtn.disabled = false; heroBtn.textContent = 'Complete Task (30s) →';
         watchBtn.disabled = true; watchBtn.textContent = 'Locked — Complete Task First';
-        taskBtn.disabled = false; taskBtn.textContent = state.taskLinkOpened ? 'Verify & Unlock Ads →' : 'Complete Unlock Task →';
+        taskBtn.disabled = false; taskBtn.textContent = 'Complete Unlock Task (30s) →';
         document.getElementById('cardTaskStatus').textContent = 'Ready to Unlock';
       } else if (state.waitSeconds > 0) {
         heroBtn.disabled = true; heroBtn.textContent = 'Wait ' + state.waitSeconds + 's...';
@@ -1187,6 +1266,7 @@
         return '<div class="ref-row"><div><strong>' + esc(f.first_name || 'User') + '</strong><div class="muted" style="font-size:11.5px;">Earned: ₹' + Number(f.total_earned || 0).toFixed(0) + '</div></div><span class="badge ' + (f.is_verified_ref ? 'b-paid' : 'b-pending') + '">' + (f.is_verified_ref ? 'Approved' : 'Pending') + '</span></div>';
       }).join('') : '<div class="muted">You haven\'t invited any friends yet.</div>';
 
+      renderGroupTask();
       renderTransactions();
       updateButtons();
     }
@@ -1202,8 +1282,12 @@
         const ok = await syncApp(false);
         if (!ok || !state.user) return;
       }
-      if (state.user.task_required || state.taskInProgress) {
-        showToast('Watch Ad is locked! Complete the unlock task first.');
+      if (state.taskInProgress) {
+        checkTaskReturn(true);
+        return;
+      }
+      if (state.user.task_required) {
+        showToast('Watch Ad is locked! Complete the 30s unlock task first.');
         switchTab('earn');
         return;
       }
@@ -1230,7 +1314,8 @@
         state.user = res.user;
         state.waitSeconds = res.wait_seconds || 10;
         if (state.user.task_required) {
-          state.taskLinkOpened = false;
+          state.taskStartTime = 0;
+          state.taskLeftApp = false;
           showToast('+₹' + state.config.ad_reward + ' added! Complete 1 task to unlock next ads.');
         } else {
           showToast('+₹' + state.config.ad_reward + ' credited to your wallet!');
@@ -1245,6 +1330,46 @@
       }
     }
 
+    function markTaskLeft() {
+      if (state.taskInProgress) state.taskLeftApp = true;
+    }
+
+    function checkTaskReturn(manualTap) {
+      if (!state.taskInProgress || !state.taskStartTime) return;
+      const elapsedMs = Date.now() - state.taskStartTime;
+      if (!manualTap && elapsedMs < 1500) return;
+
+      const elapsedSec = Math.floor(elapsedMs / 1000);
+      if (elapsedSec < 30) {
+        state.taskInProgress = false;
+        state.taskStartTime = 0;
+        state.taskLeftApp = false;
+        showToast('Returned too early (' + elapsedSec + 's/30s)! Please do the task again and stay for 30s.');
+        updateButtons();
+      } else {
+        state.taskStartTime = 0;
+        const taskBtn = document.getElementById('earnTaskBtn');
+        const heroBtn = document.getElementById('heroActionBtn');
+        taskBtn.disabled = true;
+        heroBtn.disabled = true;
+        taskBtn.textContent = 'Unlocking Ads...';
+        heroBtn.textContent = 'Unlocking...';
+        finishTaskUnlock();
+      }
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'hidden') markTaskLeft();
+      else if (document.visibilityState === 'visible') checkTaskReturn(false);
+    });
+
+    window.addEventListener('blur', markTaskLeft);
+    window.addEventListener('focus', function() {
+      if (state.taskLeftApp || (state.taskInProgress && (Date.now() - state.taskStartTime) >= 1500)) {
+        checkTaskReturn(false);
+      }
+    });
+
     async function handleCompleteTask() {
       if (!state.user) {
         const ok = await syncApp(false);
@@ -1255,57 +1380,41 @@
         return;
       }
       if (state.taskInProgress) {
-        showToast('Task verification is already running...');
+        checkTaskReturn(true);
         return;
       }
 
       const directUrl = (state.config && state.config.monetag_direct_link) || DEFAULT_DIRECT_LINK;
+      state.taskInProgress = true;
+      state.taskStartTime = Date.now();
+      state.taskLeftApp = false;
+
       const taskBtn = document.getElementById('earnTaskBtn');
       const heroBtn = document.getElementById('heroActionBtn');
+      taskBtn.disabled = false;
+      heroBtn.disabled = false;
+      taskBtn.textContent = 'Stay on Task Page (30s)...';
+      heroBtn.textContent = 'Stay on Task (30s)...';
 
-      if (!state.taskLinkOpened) {
-        state.taskLinkOpened = true;
-        state.taskInProgress = true;
-        if (tg && tg.openLink) tg.openLink(directUrl);
-        else window.open(directUrl, '_blank');
-
-        showToast('Task opened! Wait 15 seconds to unlock your next 5 ads.');
-        taskBtn.disabled = true;
-        heroBtn.disabled = true;
-
-        let sec = 15;
-        taskBtn.textContent = 'Verifying Task (' + sec + 's)...';
-        heroBtn.textContent = 'Verifying (' + sec + 's)...';
-
-        const timer = setInterval(async function() {
-          sec--;
-          if (sec > 0) {
-            taskBtn.textContent = 'Verifying Task (' + sec + 's)...';
-            heroBtn.textContent = 'Verifying (' + sec + 's)...';
-            return;
-          }
-          clearInterval(timer);
-          await finishTaskUnlock();
-        }, 1000);
-      } else {
-        state.taskInProgress = true;
-        taskBtn.disabled = true;
-        heroBtn.disabled = true;
-        await finishTaskUnlock();
-      }
+      showToast('Task opened! Stay on that page for at least 30 seconds.');
+      if (tg && tg.openLink) tg.openLink(directUrl);
+      else window.open(directUrl, '_blank');
     }
 
     async function finishTaskUnlock() {
       try {
         const res = await api('/api/user/complete-task');
         state.user = res.user;
-        state.taskLinkOpened = false;
         state.taskInProgress = false;
-        showToast('Task completed! Next 5 ads unlocked.');
+        state.taskStartTime = 0;
+        state.taskLeftApp = false;
+        showToast('Task verified (30s+)! Next 5 ads unlocked.');
         renderUI();
       } catch (e) {
         state.taskInProgress = false;
-        showToast(e.message || 'Tap again to finish task verification.');
+        state.taskStartTime = 0;
+        state.taskLeftApp = false;
+        showToast(e.message || 'Verification failed. Please do the task again.');
         updateButtons();
       }
     }
@@ -1325,7 +1434,11 @@
           payout_detail: detail
         });
 
-        if (res.needs_referrals) {
+        if (res.needs_group_join) {
+          state.groupStatus = { joined: false, username: res.group_username || '@TapRupees', url: res.group_url || 'https://t.me/TapRupees' };
+          renderGroupTask();
+          document.getElementById('groupPopup').classList.add('show');
+        } else if (res.needs_referrals) {
           const thr = (state.referrals && state.referrals.verify_threshold) || 30;
           document.getElementById('refPopupText').textContent =
             'You currently have ' + res.verified_refs + ' of ' + res.required_refs + ' verified referrals. Invite at least ' + res.required_refs + ' friends who each earn ₹' + thr + ' to unlock your withdrawal.';

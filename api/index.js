@@ -14,6 +14,8 @@ const APP_URL = (process.env.APP_URL || '').replace(/\/$/, '');
 const DEFAULT_ZONE_ID = '10904838';
 const DEFAULT_SDK_URL = 'https://libtl.com/sdk.js';
 const DEFAULT_DIRECT_LINK = 'https://uplcm.com/4/9370719';
+const DEFAULT_GROUP_USERNAME = '@TapRupees';
+const DEFAULT_GROUP_URL = 'https://t.me/TapRupees';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 let cachedBotUsername = '';
@@ -69,6 +71,25 @@ function getClientIp(req) {
   const xff = req.headers['x-forwarded-for'];
   if (xff) return String(xff).split(',')[0].trim();
   return req.socket?.remoteAddress || 'unknown';
+}
+
+async function checkGroupJoined(telegramId, settings) {
+  const raw = (settings?.required_group || DEFAULT_GROUP_USERNAME).trim();
+  const chatId = raw.startsWith('@') || raw.startsWith('-100') ? raw : `@${raw}`;
+  const cleanHandle = chatId.replace(/^@/, '');
+  const url = settings?.required_group_url || (chatId.startsWith('-100') ? DEFAULT_GROUP_URL : `https://t.me/${cleanHandle}`);
+
+  try {
+    const res = await tgApi('getChatMember', { chat_id: chatId, user_id: telegramId });
+    const status = res?.result?.status;
+    const isMember = res?.ok && (
+      ['creator', 'administrator', 'member'].includes(status) ||
+      (status === 'restricted' && res?.result?.is_member !== false)
+    );
+    return { joined: Boolean(isMember), username: chatId, url };
+  } catch {
+    return { joined: false, username: chatId, url };
+  }
 }
 
 async function resolveValidReferrer(tgId, rawRef) {
@@ -152,6 +173,8 @@ app.post('/api/webhook', async (req, res) => {
       const rawRef = parts[1] || '';
       const settings = await getSettings();
       const threshold = parseFloat(settings.ref_verify_earning || '30');
+      const minW = parseFloat(settings.min_withdraw_upi || '30');
+      const groupUrl = settings.required_group_url || DEFAULT_GROUP_URL;
 
       const { data: existing } = await supabase
         .from('users')
@@ -183,11 +206,22 @@ app.post('/api/webhook', async (req, res) => {
         }
       }
 
+      const welcomeText =
+        `Welcome to TapRupee, ${firstName}!\n\n` +
+        `• Watch short ads & earn ₹1 per ad (unlimited daily cycles)\n` +
+        `• Withdrawals are LIVE — starting from just ₹${minW} via UPI, Google Play Redeem Code, or USDT (BEP-20)\n\n` +
+        `Join our official group to unlock withdrawals, payout updates, and community support:\n${groupUrl}\n\n` +
+        `Tap "Start Earning" below to launch the app!`;
+
       await tgApi('sendMessage', {
         chat_id: tgId,
-        text: 'Welcome to TapRupee!\n\nWatch short ads to earn ₹1 per ad and withdraw via UPI, Google Play Redeem Code, or USDT (BEP-20).',
+        text: welcomeText,
+        disable_web_page_preview: true,
         reply_markup: {
-          inline_keyboard: [[{ text: 'Start Earning', web_app: { url: APP_URL } }]]
+          inline_keyboard: [
+            [{ text: '🚀 Start Earning', web_app: { url: APP_URL } }],
+            [{ text: '💬 Join Official Group', url: groupUrl }]
+          ]
         }
       });
     }
@@ -261,7 +295,10 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
       return res.status(403).json({ banned: true, error: 'Your account has been suspended.' });
     }
 
-    const forceJoin = await checkForceJoin(tgUser.id, settings);
+    const [forceJoin, groupStatus] = await Promise.all([
+      checkForceJoin(tgUser.id, settings),
+      checkGroupJoined(tgUser.id, settings)
+    ]);
 
     const { data: refs } = await supabase
       .from('users')
@@ -310,6 +347,7 @@ app.post('/api/user/sync', requireUser, async (req, res) => {
     res.json({
       user,
       force_join: forceJoin,
+      group_status: groupStatus,
       wait_seconds: waitSeconds,
       referrals: {
         total: totalRefs,
@@ -461,6 +499,17 @@ app.post('/api/user/withdraw', requireUser, async (req, res) => {
     }
     if (Number(user.balance) < reqAmount) {
       return res.status(400).json({ error: 'Insufficient balance.' });
+    }
+
+    // Live group check: must be currently inside @TapRupees (if exited, must rejoin)
+    const groupStatus = await checkGroupJoined(tgId, settings);
+    if (!groupStatus.joined) {
+      return res.json({
+        ok: false,
+        needs_group_join: true,
+        group_url: groupStatus.url,
+        group_username: groupStatus.username
+      });
     }
 
     let displayAmount = `₹${reqAmount}`;
